@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millennium Alliance — Masters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --color-canvas:#EAEBD9; --color-canvas-tint:#F0F0E8;
+  --color-surface:#FBFCF7; --color-surface-raised:#FFFFFF;
+  --color-panel:#F1F3E8;
+  --color-ink:#1F1F1F; --color-ink-soft:#2A2A2A;
+  --color-text-primary:#1F1F1F; --color-text-secondary:#5E5E55;
+  --color-text-muted:#83837A; --color-text-on-ink:#FBFCF7;
+  --color-border:#E2E3D6; --color-border-strong:#CFCFC2;
+  --color-primary:#6C5CE7; --color-primary-strong:#5B4BD6; --color-primary-50:#F1EFFE;
+  --color-secondary:#3DD6D0; --color-secondary-strong:#2BB8B2;
+  --color-success:#1A8E51; --color-success-bg:#DFF6E8; --color-success-border:#B7E9CC;
+  --color-warning:#B5790A; --color-warning-bg:#FCF1D6; --color-warning-border:#F4DFA3;
+  --color-danger:#C8312F;  --color-danger-bg:#FBE3E1;  --color-danger-border:#F3BEBA;
+  --color-info:#2F8FB8;    --color-info-bg:#E1F2F8;    --color-info-border:#BBE0EC;
+  --color-neutral:#5E5E55; --color-neutral-bg:#EFEFE6; --color-neutral-border:#DDDDD0;
+  --chart-1:#6C5CE7; --chart-2:#3DD6D0; --chart-3:#22C55E;
+  --chart-4:#F0A93A; --chart-5:#A0A0F0; --chart-6:#C9C6F0; --chart-track:#ECEDE2;
+  --font-sans:"Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  --text-display:56px; --text-h1:32px; --text-h2:24px; --text-h3:18px;
+  --text-body-lg:16px; --text-body:14px; --text-label:13px;
+  --text-caption:12px; --text-micro:11px;
+  --leading-tight:1.1; --leading-snug:1.3; --leading-normal:1.5; --leading-relaxed:1.65;
+  --tracking-tighter:-.03em; --tracking-tight:-.01em; --tracking-normal:0;
+  --tracking-wide:.04em; --tracking-wider:.08em;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+  --radius-xl:20px; --radius-2xl:28px; --radius-pill:999px;
+  --shadow-xs:0 1px 2px rgba(31,31,31,.04);
+  --shadow-sm:0 2px 8px rgba(31,31,31,.05);
+  --shadow-md:0 6px 20px rgba(31,31,31,.06);
+  --shadow-lg:0 16px 40px rgba(31,31,31,.10);
+  --shadow-pop:0 24px 60px rgba(31,31,31,.16);
+  --ease-standard:cubic-bezier(.2,0,.2,1); --dur-fast:120ms; --dur-base:200ms;
+  --focus-ring:0 0 0 3px rgba(108,92,231,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--color-canvas);color:var(--color-text-primary);
+  -webkit-font-smoothing:antialiased;line-height:var(--leading-normal);font-size:var(--text-body)}
+button,input,select,textarea{font-family:var(--font-sans)}
+
+.layout{display:flex;height:100vh;overflow:hidden;padding:var(--space-3);gap:var(--space-3)}
+.rail{width:64px;flex:none;background:var(--color-panel);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;align-items:center;padding:var(--space-3) 0;gap:var(--space-2);
+  position:sticky;top:var(--space-3);height:calc(100vh - var(--space-6));z-index:20;
+  transition:width var(--dur-base) var(--ease-standard)}
+.rail .logo{width:40px;height:40px;flex:none;display:grid;place-items:center;margin-bottom:var(--space-3)}
+.rail .logo img{width:100%;height:100%;object-fit:contain;display:block}
+.rail .logo-full{display:none;align-self:center;margin-bottom:var(--space-3)}
+.rail .logo-full img{height:34px;width:auto;display:block}
+.rail.is-expanded .logo{display:none}
+.rail.is-expanded .logo-full{display:block}
+.rail .spacer{flex:1}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;position:relative;
+  font-family:var(--font-sans);display:grid;place-items:center;color:var(--color-text-secondary);
+  transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.nav-btn svg{width:20px;height:20px}
+.nav-btn:hover{background:var(--color-surface);color:var(--color-text-primary)}
+.nav-btn.active{background:var(--color-ink);color:#fff}
+.nav-btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.nav-btn .nav-label{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(-4px);
+  background:var(--color-ink);color:var(--color-text-on-ink);font-size:var(--text-micro);font-weight:500;
+  padding:5px 9px;border-radius:var(--radius-sm);white-space:nowrap;box-shadow:var(--shadow-lg);z-index:100;
+  opacity:0;visibility:hidden;pointer-events:none;display:none;
+  transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-standard)}
+.nav-btn .nav-label::after{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);
+  border:5px solid transparent;border-right-color:var(--color-ink)}
+.rail:not(.is-expanded) .nav-btn .nav-label{display:block}
+.rail:not(.is-expanded) .nav-btn:hover .nav-label,
+.rail:not(.is-expanded) .nav-btn:focus-visible .nav-label{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
+.rail.is-expanded{width:220px;align-items:stretch;padding-left:var(--space-3);padding-right:var(--space-3)}
+.rail .rail-toggle{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;
+  font-family:var(--font-sans);display:grid;place-items:center;color:var(--color-text-secondary);align-self:center;
+  transition:background var(--dur-fast) var(--ease-standard)}
+.rail .rail-toggle:hover{background:var(--color-surface);color:var(--color-text-primary)}
+.rail.is-expanded .nav-btn{display:flex;align-items:center;width:100%;justify-content:flex-start;gap:var(--space-3);padding:0 var(--space-3);border-radius:var(--radius-md);height:40px}
+.rail.is-expanded .nav-btn svg{flex:none}
+.rail.is-expanded .nav-btn .nav-label{position:static;transform:none;opacity:1;visibility:visible;display:inline;background:none;color:inherit;box-shadow:none;padding:0;font-size:var(--text-label);font-weight:500}
+.rail.is-expanded .nav-btn .nav-label::after{display:none}
+
+.content{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}
+.header{display:flex;align-items:center;gap:var(--space-3);background:var(--color-panel);
+  border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-3) var(--space-5)}
+.header .title{font-size:var(--text-h2);font-weight:600;letter-spacing:var(--tracking-tight);margin-right:auto}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--color-surface);cursor:pointer;
+  display:grid;place-items:center;color:var(--color-text-secondary);position:relative}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{background:var(--color-canvas-tint);color:var(--color-text-primary)}
+.icon-btn .badge{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--color-danger);border:1.5px solid var(--color-surface)}
+.profile{display:inline-flex;align-items:center;gap:var(--space-2);background:var(--color-surface);
+  border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:4px 10px 4px 4px;font-family:var(--font-sans);cursor:pointer}
+.profile .pfp{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--color-primary);color:#fff;font-size:var(--text-caption);font-weight:600}
+.profile .pname{font-size:var(--text-label);font-weight:500}
+.profile .chev{width:14px;height:14px}
+
+.panel{flex:1;background:var(--color-panel);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-5);min-height:0;overflow:hidden}
+.scroll-area{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-5)}
+.scroll-area{scrollbar-width:thin;scrollbar-color:var(--color-border-strong) transparent}
+.scroll-area::-webkit-scrollbar{width:8px;height:8px}
+.scroll-area::-webkit-scrollbar-track{background:transparent}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--color-border-strong);border-radius:var(--radius-pill);border:2px solid transparent;background-clip:content-box}
+.scroll-area:hover::-webkit-scrollbar-thumb{background:var(--color-text-muted);background-clip:content-box;border:2px solid transparent}
+
+.page-head{display:flex;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap}
+.page-head h1{font-size:var(--text-h1);font-weight:600;letter-spacing:var(--tracking-tight);line-height:var(--leading-tight);display:inline-flex;align-items:center;gap:var(--space-3)}
+.page-head .sub{font-size:var(--text-label);color:var(--color-text-secondary);margin-top:2px}
+.count-chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 11px;border-radius:var(--radius-pill);background:var(--color-primary);color:#fff;font-size:var(--text-label);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+
+/* segmented tabs (consistent with the app) */
+.seg{display:inline-flex;align-self:flex-start;width:auto;background:var(--color-canvas-tint);border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:3px}
+.seg button{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;cursor:pointer;font-family:var(--font-sans);font-size:var(--text-label);font-weight:500;color:var(--color-text-secondary);padding:6px 14px;border-radius:var(--radius-pill);transition:background var(--dur-fast) var(--ease-standard)}
+.seg button svg{width:15px;height:15px}
+.seg button.active{background:var(--color-surface);color:var(--color-text-primary);box-shadow:var(--shadow-sm)}
+.seg button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* ===== search (matches app .search exactly) ===== */
+.search{position:relative;display:inline-flex;align-items:center;width:100%}
+.search .s-ic{position:absolute;left:var(--space-3);width:18px;height:18px;color:var(--color-text-muted);pointer-events:none}
+.search input{width:100%;font-family:var(--font-sans);font-size:var(--text-body);padding:9px 34px 9px 38px;
+  border:1px solid var(--color-border-strong);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text-primary)}
+.search input::placeholder{color:var(--color-text-muted)}
+.search input:focus{outline:none;border-color:var(--color-primary);box-shadow:inset 0 0 0 1px var(--color-primary)}
+.search .s-clear{position:absolute;right:8px;width:22px;height:22px;border:none;background:transparent;cursor:pointer;color:var(--color-text-muted);display:none;place-items:center;border-radius:50%;font-size:14px}
+.search .s-clear.show{display:grid}
+
+/* ===== masters viewer (two-pane, read-only) ===== */
+.mv{display:flex;gap:var(--space-5);align-items:stretch;flex:1;min-height:0}
+.mv-pane{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.mv-nav{width:272px;flex:none}
+.mv-values{flex:1;min-width:0}
+.mv-nav-head{padding:var(--space-4);border-bottom:1px solid var(--color-border)}
+.mv-nav-list{list-style:none;margin:0;padding:var(--space-2);overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:2px}
+.mv-nav-item{display:flex;align-items:center;gap:var(--space-3);width:100%;text-align:left;border:none;background:transparent;cursor:pointer;font-family:var(--font-sans);font-size:var(--text-body);font-weight:500;color:var(--color-text-primary);padding:10px var(--space-3);border-radius:var(--radius-md);border-left:3px solid transparent;transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.mv-nav-item:hover{background:var(--color-canvas-tint)}
+.mv-nav-item:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.mv-nav-item .mv-nav-name{margin-right:auto}
+.mv-nav-item.active{background:var(--color-primary-50);color:var(--color-primary-strong);border-left-color:var(--color-primary)}
+.mv-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;border-radius:var(--radius-pill);background:var(--color-neutral-bg);color:var(--color-text-secondary);border:1px solid var(--color-neutral-border);font-size:var(--text-micro);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.mv-nav-item.active .mv-count{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.mv-empty{padding:var(--space-4);font-size:var(--text-label);color:var(--color-text-muted);text-align:center;list-style:none}
+.mv-values-head{padding:var(--space-5) var(--space-5) var(--space-4);border-bottom:1px solid var(--color-border)}
+.mv-values-title{display:flex;align-items:center;gap:var(--space-3)}
+.mv-values-title h2{font-size:var(--text-h3);font-weight:600;letter-spacing:var(--tracking-tight)}
+.mv-values-cap{font-size:var(--text-caption);color:var(--color-text-muted);margin-top:2px}
+.mv-values-list{list-style:none;margin:0;padding:0 var(--space-5);overflow-y:auto;flex:1;min-height:0}
+.mv-value{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) 0;border-bottom:1px solid var(--color-border);font-size:var(--text-body);color:var(--color-text-primary)}
+.mv-value:last-child{border-bottom:none}
+.mv-value .dot{width:6px;height:6px;border-radius:50%;background:var(--color-primary);flex:none}
+.mv-nav-list,.mv-values-list{scrollbar-width:thin;scrollbar-color:var(--color-border-strong) transparent}
+.mv-nav-list::-webkit-scrollbar,.mv-values-list::-webkit-scrollbar{width:8px}
+.mv-nav-list::-webkit-scrollbar-track,.mv-values-list::-webkit-scrollbar-track{background:transparent}
+.mv-nav-list::-webkit-scrollbar-thumb,.mv-values-list::-webkit-scrollbar-thumb{background:var(--color-border-strong);border-radius:var(--radius-pill);border:2px solid transparent;background-clip:content-box}
+@media(max-width:760px){.mv{flex-direction:column}.mv-nav{width:100%}}
+
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-3);padding:var(--space-12);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg)}
+.empty .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--color-neutral-bg);color:var(--color-text-muted)}
+.empty .ic svg{width:24px;height:24px}
+.hidden{display:none!important}
+
+@media(max-width:860px){.layout{flex-direction:column}.rail{width:100%;height:auto;flex-direction:row;position:static}.rail .spacer{display:none}.search{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="app-common.css">
+</head>
+<body>
+<script>(function(){try{if(sessionStorage.getItem("maAuthed")!=="1"){location.replace("login.html");}}catch(e){}})();</script>
+<div class="layout">
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <span class="rail-brand"><img class="rail-wordmark" id="railBrand" src="" alt="The Millennium Alliance"></span>
+      <button class="rail-toggle" id="railToggle" aria-label="Expand navigation" onclick="toggleRail()"><i data-lucide="panel-left-open"></i></button>
+    </div>
+    <div class="rail-sep" role="separator"></div>
+    <img id="railLogo" src="" alt="" hidden>
+    <img id="railLogoFull" src="" alt="" hidden>
+    <button class="nav-btn" aria-label="Home" onclick="location.href='home.html'"><i data-lucide="house"></i><span class="nav-label">Home</span></button>
+    <button class="nav-btn" aria-label="Ops Dashboard" onclick="location.href='ops-dashboard.html'"><i data-lucide="layout-dashboard"></i><span class="nav-label">Ops Dashboard</span></button>
+    <button class="nav-btn" aria-label="Registrations" onclick="location.href='registrations.html'"><i data-lucide="clipboard-check"></i><span class="nav-label">Registrations</span></button>
+    <button class="nav-btn" aria-label="Events List" onclick="location.href='index.html'"><i data-lucide="clipboard-list"></i><span class="nav-label">Events List</span></button>
+    <div class="spacer"></div>
+    <button class="nav-btn active" aria-label="Admin Settings" onclick="location.href='admin-settings.html'"><i data-lucide="settings"></i><span class="nav-label">Admin Settings</span></button>
+  </aside>
+
+  <div class="content">
+    <header class="header">
+      <a class="hdr-brand" href="home.html" aria-label="The Millennium Alliance — Home"><img id="hdrLogo" src="" alt="The Millennium Alliance"></a>
+      <div class="hsearch" id="hsearch">
+        <i data-lucide="search" class="hs-ic"></i>
+        <input type="text" id="usearchInput" placeholder="Search events, delegates, sponsors…" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false">
+        <span class="hs-kbd">/</span>
+        <div class="hsearch-panel" id="usearchPanel"><div class="usearch-results" id="usearchResults"></div><div class="usearch-foot"><span class="k"><b>enter</b> open</span><span class="k"><b>↑ ↓</b> navigate</span><span class="k"><b>esc</b> close</span></div></div>
+      </div>
+      <div class="hdr-right">
+      <span class="sync"><i data-lucide="refresh-cw"></i> <span>Synced just now</span></span>
+      <button class="icon-btn" aria-label="Notifications"><span class="badge"></span><i data-lucide="bell"></i></button>
+      <div class="profile-wrap" id="profileWrap"><button class="profile" onclick="toggleProfile(event)" type="button"><span class="pfp">RS</span><span class="pname">Rebecca Shaw</span><i data-lucide="chevron-down" class="chev"></i></button><div class="profile-menu"><div class="pm-head"><span class="pfp">RS</span><div class="pm-id"><div class="pm-name">Rebecca Shaw</div><div class="pm-mail">rebecca.shaw@millenniumalliance.com</div></div></div><button class="pm-item" type="button" onclick="location.href='admin-settings.html'"><i data-lucide="settings"></i> Admin Settings</button><button class="pm-item danger" type="button" onclick="maLogout()"><i data-lucide="log-out"></i> Log out</button></div></div>
+      </div>
+    </header>
+
+    <main class="panel">
+      <div class="page-head">
+        <div>
+          <h1>Masters <span class="count-chip" id="mastersCount">5</span></h1>
+          <div class="sub">Manage master data and reference lists.</div>
+        </div>
+      </div>
+
+      <div class="scroll-area">
+        <div class="seg" role="tablist" aria-label="Admin sections">
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-settings.html'"><i data-lucide="users-round"></i> User Management</button>
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-assembly.html'"><i data-lucide="building-2"></i> Assembly</button>
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-dinner.html'"><i data-lucide="utensils"></i> Dinner</button>
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-salesforce.html'"><i data-lucide="cloud"></i> Salesforce</button>
+          <button type="button" class="active" role="tab" aria-selected="true"><i data-lucide="database"></i> Masters</button>
+        </div>
+
+        <div class="mv">
+          <!-- LEFT: section navigator -->
+          <aside class="mv-pane mv-nav">
+            <div class="mv-nav-head">
+              <div class="search">
+                <i data-lucide="search" class="s-ic"></i>
+                <input type="text" id="masterSearch" placeholder="Search masters…" autocomplete="off" aria-label="Search masters">
+                <button class="s-clear" id="masterSearchClear" type="button" aria-label="Clear search">&times;</button>
+              </div>
+            </div>
+            <ul class="mv-nav-list" id="masterNav" role="tablist" aria-label="Master data lists"></ul>
+          </aside>
+
+          <!-- RIGHT: values panel (read-only) -->
+          <section class="mv-pane mv-values">
+            <div class="mv-values-head">
+              <div class="mv-values-title"><h2 id="mvTitle">—</h2></div>
+              <div class="mv-values-cap" id="mvCap">Read-only reference values.</div>
+            </div>
+            <ul class="mv-values-list" id="mvList"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app-common.js"></script>
+<script>
+const MA_MARK="data:image/svg+xml;base64,"+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#1B4DA0'/><g stroke='#fff' stroke-width='2.4' fill='none' stroke-linecap='round'><line x1='30' y1='28' x2='30' y2='72'/><line x1='30' y1='36' x2='72' y2='52'/><line x1='66' y1='30' x2='66' y2='60'/><path d='M30 50 q14 -10 36 2'/></g></svg>`);
+const MA_FULL="data:image/svg+xml;base64,"+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 100'><circle cx='44' cy='50' r='40' fill='#1B4DA0'/><g stroke='#fff' stroke-width='2' fill='none' stroke-linecap='round'><line x1='28' y1='30' x2='28' y2='70'/><line x1='28' y1='37' x2='62' y2='51'/><line x1='57' y1='32' x2='57' y2='58'/><path d='M28 50 q12 -9 31 2'/></g><g fill='#1B4DA0' font-family='Poppins,Arial,sans-serif' font-weight='600'><text x='100' y='38' font-size='20' letter-spacing='2'>THE</text><text x='100' y='61' font-size='20' letter-spacing='1'>MILLENNIUM</text><text x='100' y='84' font-size='20' letter-spacing='1'>ALLIANCE</text></g></svg>`);
+document.getElementById('railLogo').src=MA_MARK;
+document.getElementById('railLogoFull').src=MA_FULL;
+function toggleRail(){ const rail=document.getElementById('rail'),btn=document.getElementById('railToggle'); const ex=rail.classList.toggle('is-expanded');
+  btn.setAttribute('aria-label',ex?'Collapse navigation':'Expand navigation');
+  btn.innerHTML='<i data-lucide="'+(ex?'panel-left-close':'panel-left-open')+'"></i>'; if(window.lucide)lucide.createIcons(); }
+function toggleProfile(ev){ if(ev) ev.stopPropagation(); var w=document.getElementById('profileWrap'); if(w) w.classList.toggle('open'); }
+function maLogout(){ try{ sessionStorage.removeItem('maAuthed'); }catch(e){} location.href='login.html'; }
+document.addEventListener('click',function(e){ var w=document.getElementById('profileWrap'); if(w&&w.classList.contains('open')&&!w.contains(e.target)) w.classList.remove('open'); });
+if(window.lucide) lucide.createIcons();
+</script>
+
+<script>
+/* ===== Masters — read-only two-pane viewer ===== */
+(function(){
+  const esc=(window.MA&&MA.esc)?MA.esc:function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+
+  /* master-data lists (values are display strings only — read-only) */
+  const MASTERS=[
+    {id:'delegate-grade',      name:'Delegate Grade',      desc:'Grades used to classify delegate seniority.',            values:['Silver','Gold','Platinum','Diamond']},
+    {id:'source-attribution',  name:'Source Attribution',  desc:'How a delegate registration was sourced.',               values:['MA - Sourced','Sponsor Sourced']},
+    {id:'registration-status', name:'Registration Status', desc:'Lifecycle states for a delegate’s event registration.', values:['Attending','Rejected','Cancelled','No Show']},
+    {id:'event-type',          name:'Event Type',          desc:'Categories of events run on the platform.',              values:['Assembly','Dinner']},
+    {id:'venue',               name:'Venue',               desc:'Cities where events are hosted.',                        values:['Dallas','Boston','Texas','New York','Cupertino','Washington','Chicago','San Francisco','Los Angeles','Miami','Seattle','Atlanta']},
+    {id:'industry',            name:'Industry',            desc:'Industry sectors delegates and sponsors operate in.',    values:['Technology','Financial Services','Healthcare','Retail','Manufacturing','Energy','Media & Telecom']},
+    {id:'contact-status',      name:'Contact Status',      desc:'Engagement state of a contact.',                         values:['Active','Inactive','Prospect','Unresponsive','Do Not Contact']},
+    {id:'stage',               name:'Stage',               desc:'Pipeline stages for a sponsorship opportunity.',         values:['Prospecting','Qualification','Proposal','Negotiation','Closed Won','Closed Lost']},
+    {id:'package-type',        name:'Package Type',        desc:'Sponsorship package tiers.',                             values:['Silver','Gold','Platinum','Diamond']},
+    {id:'track-category',      name:'Track Category',      desc:'Thematic categories for assembly tracks.',               values:['CIO','CISO','CFO','CMO','CHRO','CDO']},
+    {id:'track-status',        name:'Track Status',        desc:'Lifecycle states for a track.',                          values:['Planned','Confirmed','In Progress','Completed','Cancelled']}
+  ];
+
+  let activeId='delegate-grade';   // Delegate Grade selected by default
+  let mQuery='';
+
+  const navEl    = document.getElementById('masterNav');
+  const searchEl = document.getElementById('masterSearch');
+  const clearEl  = document.getElementById('masterSearchClear');
+  const titleEl  = document.getElementById('mvTitle');
+  const listEl   = document.getElementById('mvList');
+  const capEl    = document.getElementById('mvCap');
+
+  function getMaster(id){ return MASTERS.find(function(m){return m.id===id;}); }
+
+  /* build the left list (respecting the search filter) with counts + selected highlight */
+  function renderMasters(){
+    const q=mQuery.trim().toLowerCase();
+    const shown=MASTERS.filter(function(m){ return !q || m.name.toLowerCase().indexOf(q)>=0; });
+    if(!shown.length){
+      navEl.innerHTML='<li class="mv-empty">No masters found</li>';
+    } else {
+      navEl.innerHTML=shown.map(function(m){
+        const on=m.id===activeId;
+        return '<li role="presentation"><button class="mv-nav-item'+(on?' active':'')+'" type="button" role="tab" aria-selected="'+on+'" onclick="__selectMaster(\''+m.id+'\')">'
+          +'<span class="mv-nav-name">'+esc(m.name)+'</span>'
+          +'<span class="mv-count">'+m.values.length+'</span>'
+          +'</button></li>';
+      }).join('');
+    }
+    if(window.lucide) lucide.createIcons();
+  }
+
+  /* fill the right header (name + count chip) and the read-only value list */
+  function renderValues(){
+    const m=getMaster(activeId); if(!m) return;
+    titleEl.textContent=m.name;
+    if(capEl) capEl.textContent=m.desc||'Read-only reference values.';
+    listEl.innerHTML=m.values.map(function(v){
+      return '<li class="mv-value"><span class="dot"></span>'+esc(v)+'</li>';
+    }).join('');
+  }
+
+  function selectMaster(id){ if(!getMaster(id)) return; activeId=id; renderMasters(); renderValues(); }
+  window.__selectMaster=selectMaster;
+
+  /* live search over the master list + clear button */
+  searchEl.addEventListener('input',function(){ mQuery=this.value; clearEl.classList.toggle('show', !!this.value); renderMasters(); });
+  clearEl.addEventListener('click',function(){ searchEl.value=''; mQuery=''; clearEl.classList.remove('show'); renderMasters(); searchEl.focus(); });
+
+  /* on load */
+  var mcEl=document.getElementById('mastersCount'); if(mcEl) mcEl.textContent=MASTERS.length;
+  renderMasters();
+  renderValues();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

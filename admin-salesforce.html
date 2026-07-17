@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millennium Alliance — Salesforce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --color-canvas:#EAEBD9; --color-canvas-tint:#F0F0E8;
+  --color-surface:#FBFCF7; --color-surface-raised:#FFFFFF;
+  --color-panel:#F1F3E8;
+  --color-ink:#1F1F1F; --color-ink-soft:#2A2A2A;
+  --color-text-primary:#1F1F1F; --color-text-secondary:#5E5E55;
+  --color-text-muted:#83837A; --color-text-on-ink:#FBFCF7;
+  --color-border:#E2E3D6; --color-border-strong:#CFCFC2;
+  --color-primary:#6C5CE7; --color-primary-strong:#5B4BD6; --color-primary-50:#F1EFFE;
+  --color-secondary:#3DD6D0; --color-secondary-strong:#2BB8B2;
+  --color-success:#1A8E51; --color-success-bg:#DFF6E8; --color-success-border:#B7E9CC;
+  --color-warning:#B5790A; --color-warning-bg:#FCF1D6; --color-warning-border:#F4DFA3;
+  --color-danger:#C8312F;  --color-danger-bg:#FBE3E1;  --color-danger-border:#F3BEBA;
+  --color-info:#2F8FB8;    --color-info-bg:#E1F2F8;    --color-info-border:#BBE0EC;
+  --color-neutral:#5E5E55; --color-neutral-bg:#EFEFE6; --color-neutral-border:#DDDDD0;
+  --chart-1:#6C5CE7; --chart-2:#3DD6D0; --chart-3:#22C55E;
+  --chart-4:#F0A93A; --chart-5:#A0A0F0; --chart-6:#C9C6F0; --chart-track:#ECEDE2;
+  --font-sans:"Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  --text-display:56px; --text-h1:32px; --text-h2:24px; --text-h3:18px;
+  --text-body-lg:16px; --text-body:14px; --text-label:13px;
+  --text-caption:12px; --text-micro:11px;
+  --leading-tight:1.1; --leading-snug:1.3; --leading-normal:1.5; --leading-relaxed:1.65;
+  --tracking-tighter:-.03em; --tracking-tight:-.01em; --tracking-normal:0;
+  --tracking-wide:.04em; --tracking-wider:.08em;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+  --radius-xl:20px; --radius-2xl:28px; --radius-pill:999px;
+  --shadow-xs:0 1px 2px rgba(31,31,31,.04);
+  --shadow-sm:0 2px 8px rgba(31,31,31,.05);
+  --shadow-md:0 6px 20px rgba(31,31,31,.06);
+  --shadow-lg:0 16px 40px rgba(31,31,31,.10);
+  --shadow-pop:0 24px 60px rgba(31,31,31,.16);
+  --ease-standard:cubic-bezier(.2,0,.2,1); --dur-fast:120ms; --dur-base:200ms;
+  --focus-ring:0 0 0 3px rgba(108,92,231,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--color-canvas);color:var(--color-text-primary);
+  -webkit-font-smoothing:antialiased;line-height:var(--leading-normal);font-size:var(--text-body)}
+button,input,select,textarea{font-family:var(--font-sans)}
+
+.layout{display:flex;height:100vh;overflow:hidden;padding:var(--space-3);gap:var(--space-3)}
+.rail{width:64px;flex:none;background:var(--color-panel);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;align-items:center;padding:var(--space-3) 0;gap:var(--space-2);
+  position:sticky;top:var(--space-3);height:calc(100vh - var(--space-6));z-index:20;
+  transition:width var(--dur-base) var(--ease-standard)}
+.rail .logo{width:40px;height:40px;flex:none;display:grid;place-items:center;margin-bottom:var(--space-3)}
+.rail .logo img{width:100%;height:100%;object-fit:contain;display:block}
+.rail .logo-full{display:none;align-self:center;margin-bottom:var(--space-3)}
+.rail .logo-full img{height:34px;width:auto;display:block}
+.rail.is-expanded .logo{display:none}
+.rail.is-expanded .logo-full{display:block}
+.rail .spacer{flex:1}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;position:relative;
+  font-family:var(--font-sans);display:grid;place-items:center;color:var(--color-text-secondary);
+  transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.nav-btn svg{width:20px;height:20px}
+.nav-btn:hover{background:var(--color-surface);color:var(--color-text-primary)}
+.nav-btn.active{background:var(--color-ink);color:#fff}
+.nav-btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.nav-btn .nav-label{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(-4px);
+  background:var(--color-ink);color:var(--color-text-on-ink);font-size:var(--text-micro);font-weight:500;
+  padding:5px 9px;border-radius:var(--radius-sm);white-space:nowrap;box-shadow:var(--shadow-lg);z-index:100;
+  opacity:0;visibility:hidden;pointer-events:none;display:none;
+  transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-standard)}
+.nav-btn .nav-label::after{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);
+  border:5px solid transparent;border-right-color:var(--color-ink)}
+.rail:not(.is-expanded) .nav-btn .nav-label{display:block}
+.rail:not(.is-expanded) .nav-btn:hover .nav-label,
+.rail:not(.is-expanded) .nav-btn:focus-visible .nav-label{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
+.rail.is-expanded{width:220px;align-items:stretch;padding-left:var(--space-3);padding-right:var(--space-3)}
+.rail .rail-toggle{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;
+  font-family:var(--font-sans);display:grid;place-items:center;color:var(--color-text-secondary);align-self:center;
+  transition:background var(--dur-fast) var(--ease-standard)}
+.rail .rail-toggle:hover{background:var(--color-surface);color:var(--color-text-primary)}
+.rail.is-expanded .nav-btn{display:flex;align-items:center;width:100%;justify-content:flex-start;gap:var(--space-3);padding:0 var(--space-3);border-radius:var(--radius-md);height:40px}
+.rail.is-expanded .nav-btn svg{flex:none}
+.rail.is-expanded .nav-btn .nav-label{position:static;transform:none;opacity:1;visibility:visible;display:inline;background:none;color:inherit;box-shadow:none;padding:0;font-size:var(--text-label);font-weight:500}
+.rail.is-expanded .nav-btn .nav-label::after{display:none}
+
+.content{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}
+.header{display:flex;align-items:center;gap:var(--space-3);background:var(--color-panel);
+  border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-3) var(--space-5)}
+.header .title{font-size:var(--text-h2);font-weight:600;letter-spacing:var(--tracking-tight);margin-right:auto}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--color-surface);cursor:pointer;
+  display:grid;place-items:center;color:var(--color-text-secondary);position:relative}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{background:var(--color-canvas-tint);color:var(--color-text-primary)}
+.icon-btn .badge{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--color-danger);border:1.5px solid var(--color-surface)}
+.profile{display:inline-flex;align-items:center;gap:var(--space-2);background:var(--color-surface);
+  border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:4px 10px 4px 4px;font-family:var(--font-sans);cursor:pointer}
+.profile .pfp{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--color-primary);color:#fff;font-size:var(--text-caption);font-weight:600}
+.profile .pname{font-size:var(--text-label);font-weight:500}
+.profile .chev{width:14px;height:14px}
+
+.panel{flex:1;background:var(--color-panel);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-5);min-height:0;overflow:hidden}
+.scroll-area{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-5)}
+.scroll-area{scrollbar-width:thin;scrollbar-color:var(--color-border-strong) transparent}
+.scroll-area::-webkit-scrollbar{width:8px;height:8px}
+.scroll-area::-webkit-scrollbar-track{background:transparent}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--color-border-strong);border-radius:var(--radius-pill);border:2px solid transparent;background-clip:content-box}
+.scroll-area:hover::-webkit-scrollbar-thumb{background:var(--color-text-muted);background-clip:content-box;border:2px solid transparent}
+
+.page-head{display:flex;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap}
+.page-head h1{font-size:var(--text-h1);font-weight:600;letter-spacing:var(--tracking-tight);line-height:var(--leading-tight);display:inline-flex;align-items:center;gap:var(--space-3)}
+.page-head .sub{font-size:var(--text-label);color:var(--color-text-secondary);margin-top:2px}
+.count-chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 11px;border-radius:var(--radius-pill);background:var(--color-primary);color:#fff;font-size:var(--text-label);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+
+/* segmented tabs (consistent with the app) */
+.seg{display:inline-flex;align-self:flex-start;width:auto;background:var(--color-canvas-tint);border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:3px}
+.seg button{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;cursor:pointer;font-family:var(--font-sans);font-size:var(--text-label);font-weight:500;color:var(--color-text-secondary);padding:6px 14px;border-radius:var(--radius-pill);transition:background var(--dur-fast) var(--ease-standard)}
+.seg button svg{width:15px;height:15px}
+.seg button.active{background:var(--color-surface);color:var(--color-text-primary);box-shadow:var(--shadow-sm)}
+.seg button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* ===== Salesforce dashboard ===== */
+.sf-section{display:flex;flex-direction:column;gap:var(--space-4)}
+.sf-sec-title{font-size:var(--text-h3);font-weight:600;letter-spacing:var(--tracking-tight)}
+.sf-sec-sub{font-size:var(--text-label);color:var(--color-text-secondary);margin-top:2px}
+
+.sf-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:var(--space-5)}
+
+/* section 1 — stat cards */
+.sf-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4)}
+.sf-stat .sf-micro{font-size:var(--text-micro);font-weight:600;text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted)}
+.sf-stat .sf-val{font-size:var(--text-h2);font-weight:600;letter-spacing:var(--tracking-tight);line-height:var(--leading-tight);margin-top:var(--space-2);display:inline-flex;align-items:center;gap:var(--space-2)}
+.sf-stat .sf-cap{font-size:var(--text-caption);color:var(--color-text-muted);margin-top:var(--space-2)}
+.dot-ok{width:9px;height:9px;border-radius:50%;background:var(--color-success);flex:none}
+
+/* section 2 — two cards (equal height) */
+.sf-2col{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);align-items:stretch}
+.sf-2col > .sf-card{display:flex;flex-direction:column;gap:0}
+.sf-head{display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-5)}
+.sf-head .sf-head-txt{margin-right:auto;min-width:0}
+.btn-primary{display:inline-flex;align-items:center;gap:var(--space-2);border:none;cursor:pointer;font-family:var(--font-sans);font-size:var(--text-label);font-weight:600;color:#fff;background:var(--color-primary);padding:9px 14px;border-radius:var(--radius-pill);white-space:nowrap;transition:background var(--dur-fast) var(--ease-standard)}
+.btn-primary svg{width:15px;height:15px}
+.btn-primary:hover{background:var(--color-primary-strong)}
+.btn-primary:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.btn-primary:disabled{opacity:.65;cursor:not-allowed}
+.btn-primary:disabled:hover{background:var(--color-primary)}
+@keyframes sf-spin{to{transform:rotate(360deg)}}
+.btn-primary .spin{animation:sf-spin .9s linear infinite}
+
+/* key/value list */
+.kv{display:flex;flex-direction:column}
+.kv-row{display:flex;align-items:baseline;gap:var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid var(--color-border)}
+.kv-row:last-child{border-bottom:none}
+.kv-row .k{flex:none;width:150px;font-size:var(--text-label);color:var(--color-text-muted)}
+.kv-row .v{flex:1;min-width:0;font-size:var(--text-label);color:var(--color-text-primary)}
+.kv-row .v .mono{font-family:var(--font-mono);color:var(--color-text-secondary)}
+.sf-badge{display:inline-flex;align-items:center;font-size:var(--text-micro);font-weight:600;padding:3px 9px;border-radius:var(--radius-pill);background:var(--color-primary-50);color:var(--color-primary-strong)}
+.muted-strong{color:var(--color-text-secondary)}
+
+/* rate-limit tiles */
+.sf-tiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.sf-tile{background:var(--color-canvas-tint);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-4);display:flex;flex-direction:column}
+.sf-tile .sf-micro{font-size:var(--text-micro);font-weight:600;text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted)}
+.sf-tile .sf-tval{font-size:var(--text-h2);font-weight:600;letter-spacing:var(--tracking-tight);line-height:var(--leading-tight);margin-top:var(--space-2)}
+.sf-tile .sf-tcap{font-size:var(--text-caption);color:var(--color-text-muted);margin-top:auto}
+.sf-note{display:flex;align-items:flex-start;gap:var(--space-2);margin-top:var(--space-4);font-size:var(--text-label);color:var(--color-text-secondary);line-height:var(--leading-snug)}
+.sf-note .dot-ok{margin-top:6px}
+.sf-note .dot-ok{margin-top:5px}
+
+/* section 3 — table */
+.table-wrap{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden}
+.table-wrap table{border-radius:var(--radius-lg)}
+thead th:first-child{border-top-left-radius:var(--radius-lg)}
+thead th:last-child{border-top-right-radius:var(--radius-lg)}
+tbody tr:last-child td:first-child{border-bottom-left-radius:var(--radius-lg)}
+tbody tr:last-child td:last-child{border-bottom-right-radius:var(--radius-lg)}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:var(--text-micro);font-weight:600;text-transform:uppercase;letter-spacing:var(--tracking-wide);
+  color:var(--color-text-muted);padding:var(--space-4);border-bottom:1px solid var(--color-border);white-space:nowrap;background:var(--color-surface)}
+thead th.num,tbody td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody td{padding:var(--space-4);border-bottom:1px solid var(--color-border);font-size:var(--text-label);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background var(--dur-fast) var(--ease-standard)}
+tbody tr:hover{background:var(--color-canvas-tint)}
+td.ts{font-variant-numeric:tabular-nums;color:var(--color-text-primary);white-space:nowrap}
+td.note{color:var(--color-text-muted)}
+
+/* status pills */
+.upill{display:inline-flex;align-items:center;gap:6px;font-size:var(--text-micro);font-weight:600;padding:3px 9px;border-radius:var(--radius-pill);border:1px solid transparent;line-height:1;white-space:nowrap}
+.upill .d{width:7px;height:7px;border-radius:50%;flex:none}
+.upill.success{background:var(--color-success-bg);color:var(--color-success);border-color:var(--color-success-border)} .upill.success .d{background:var(--color-success)}
+.upill.partial{background:var(--color-warning-bg);color:var(--color-warning);border-color:var(--color-warning-border)} .upill.partial .d{background:var(--color-warning)}
+.upill.failed{background:var(--color-neutral-bg);color:var(--color-text-secondary);border-color:var(--color-neutral-border)} .upill.failed .d{background:var(--color-text-muted)}
+
+@media(max-width:960px){.sf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-2col,.sf-tiles{grid-template-columns:1fr}}
+@media(max-width:560px){.sf-stats{grid-template-columns:1fr}.kv-row{flex-direction:column;gap:2px}.kv-row .k{width:auto}}
+
+.hidden{display:none!important}
+
+@media(max-width:860px){.layout{flex-direction:column}.rail{width:100%;height:auto;flex-direction:row;position:static}.rail .spacer{display:none}.search{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="app-common.css">
+</head>
+<body>
+<script>(function(){try{if(sessionStorage.getItem("maAuthed")!=="1"){location.replace("login.html");}}catch(e){}})();</script>
+<div class="layout">
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <span class="rail-brand"><img class="rail-wordmark" id="railBrand" src="" alt="The Millennium Alliance"></span>
+      <button class="rail-toggle" id="railToggle" aria-label="Expand navigation" onclick="toggleRail()"><i data-lucide="panel-left-open"></i></button>
+    </div>
+    <div class="rail-sep" role="separator"></div>
+    <img id="railLogo" src="" alt="" hidden>
+    <img id="railLogoFull" src="" alt="" hidden>
+    <button class="nav-btn" aria-label="Home" onclick="location.href='home.html'"><i data-lucide="house"></i><span class="nav-label">Home</span></button>
+    <button class="nav-btn" aria-label="Ops Dashboard" onclick="location.href='ops-dashboard.html'"><i data-lucide="layout-dashboard"></i><span class="nav-label">Ops Dashboard</span></button>
+    <button class="nav-btn" aria-label="Registrations" onclick="location.href='registrations.html'"><i data-lucide="clipboard-check"></i><span class="nav-label">Registrations</span></button>
+    <button class="nav-btn" aria-label="Events List" onclick="location.href='index.html'"><i data-lucide="clipboard-list"></i><span class="nav-label">Events List</span></button>
+    <div class="spacer"></div>
+    <button class="nav-btn active" aria-label="Admin Settings" onclick="location.href='admin-settings.html'"><i data-lucide="settings"></i><span class="nav-label">Admin Settings</span></button>
+  </aside>
+
+  <div class="content">
+    <header class="header">
+      <a class="hdr-brand" href="home.html" aria-label="The Millennium Alliance — Home"><img id="hdrLogo" src="" alt="The Millennium Alliance"></a>
+      <div class="hsearch" id="hsearch">
+        <i data-lucide="search" class="hs-ic"></i>
+        <input type="text" id="usearchInput" placeholder="Search events, delegates, sponsors…" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false">
+        <span class="hs-kbd">/</span>
+        <div class="hsearch-panel" id="usearchPanel"><div class="usearch-results" id="usearchResults"></div><div class="usearch-foot"><span class="k"><b>enter</b> open</span><span class="k"><b>↑ ↓</b> navigate</span><span class="k"><b>esc</b> close</span></div></div>
+      </div>
+      <div class="hdr-right">
+      <span class="sync"><i data-lucide="refresh-cw"></i> <span>Synced just now</span></span>
+      <button class="icon-btn" aria-label="Notifications"><span class="badge"></span><i data-lucide="bell"></i></button>
+      <div class="profile-wrap" id="profileWrap"><button class="profile" onclick="toggleProfile(event)" type="button"><span class="pfp">RS</span><span class="pname">Rebecca Shaw</span><i data-lucide="chevron-down" class="chev"></i></button><div class="profile-menu"><div class="pm-head"><span class="pfp">RS</span><div class="pm-id"><div class="pm-name">Rebecca Shaw</div><div class="pm-mail">rebecca.shaw@millenniumalliance.com</div></div></div><button class="pm-item" type="button" onclick="location.href='admin-settings.html'"><i data-lucide="settings"></i> Admin Settings</button><button class="pm-item danger" type="button" onclick="maLogout()"><i data-lucide="log-out"></i> Log out</button></div></div>
+      </div>
+    </header>
+
+    <main class="panel">
+      <div class="page-head">
+        <div>
+          <h1>Salesforce</h1>
+          <div class="sub">Salesforce integration settings.</div>
+        </div>
+      </div>
+
+      <div class="scroll-area">
+        <div class="seg" role="tablist" aria-label="Admin sections">
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-settings.html'"><i data-lucide="users-round"></i> User Management</button>
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-assembly.html'"><i data-lucide="building-2"></i> Assembly</button>
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-dinner.html'"><i data-lucide="utensils"></i> Dinner</button>
+          <button type="button" class="active" role="tab" aria-selected="true"><i data-lucide="cloud"></i> Salesforce</button>
+          <button type="button" role="tab" aria-selected="false" onclick="location.href='admin-masters.html'"><i data-lucide="database"></i> Masters</button>
+        </div>
+
+        <!-- SECTION 1 — stat cards -->
+        <section class="sf-stats" aria-label="Sync overview">
+          <div class="sf-card sf-stat">
+            <div class="sf-micro">Sync status</div>
+            <div class="sf-val"><span class="dot-ok"></span>Fresh</div>
+          </div>
+          <div class="sf-card sf-stat">
+            <div class="sf-micro">Last successful sync</div>
+            <div class="sf-val">11:18 AM</div>
+            <div class="sf-cap">28 May 2026 · 4 min ago</div>
+          </div>
+          <div class="sf-card sf-stat">
+            <div class="sf-micro">Next scheduled</div>
+            <div class="sf-val">11:33 AM</div>
+            <div class="sf-cap">in ~11 min</div>
+          </div>
+          <div class="sf-card sf-stat">
+            <div class="sf-micro">Poll interval</div>
+            <div class="sf-val">12 min</div>
+            <div class="sf-cap">range 10–15 min</div>
+          </div>
+        </section>
+
+        <!-- SECTION 2 — two cards -->
+        <section class="sf-2col">
+          <!-- Card A — Integration -->
+          <div class="sf-card">
+            <div class="sf-head">
+              <div class="sf-head-txt">
+                <div class="sf-sec-title">Integration</div>
+                <div class="sf-sec-sub">Single Salesforce integration user · read-only polling.</div>
+              </div>
+              <button class="btn-primary" id="sfSyncNow" type="button"><i data-lucide="refresh-cw"></i> Sync now</button>
+            </div>
+            <div class="kv">
+              <div class="kv-row"><span class="k">Integration user</span><span class="v"><span class="mono">ma-platform@millennium-alliance.io.integ</span></span></div>
+              <div class="kv-row"><span class="k">Auth</span><span class="v">OAuth 2.0 · token valid</span></div>
+              <div class="kv-row"><span class="k">Scoped objects</span><span class="v">Event, Campaign, Track, Delegate, Sponsor, Registration, Sponsorship</span></div>
+              <div class="kv-row"><span class="k">Mode</span><span class="v"><span class="sf-badge">Read-only</span></span></div>
+              <div class="kv-row"><span class="k">Degradation</span><span class="v">Serves last-known data with a stale warning on failure; auto catch-up on resume</span></div>
+            </div>
+          </div>
+
+          <!-- Card B — API rate-limit health -->
+          <div class="sf-card">
+            <div class="sf-head">
+              <div class="sf-head-txt">
+                <div class="sf-sec-title">API rate-limit health</div>
+                <div class="sf-sec-sub">Backoff & alerting on sustained pressure.</div>
+              </div>
+            </div>
+            <div class="sf-tiles">
+              <div class="sf-tile">
+                <div class="sf-micro">Daily API usage</div>
+                <div class="sf-tval">34%</div>
+              </div>
+              <div class="sf-tile">
+                <div class="sf-micro">Last 24h calls</div>
+                <div class="sf-tval">8,420</div>
+                <div class="sf-tcap">of 25,000 quota</div>
+              </div>
+            </div>
+            <div class="sf-note"><span class="dot-ok"></span><span>No rate-limit pressure detected over the last 24 hours shares quota with SeedX,<br>FormAssembly, BigQuery, Attention.</span></div>
+          </div>
+        </section>
+
+        <!-- SECTION 3 — run history -->
+        <section class="sf-section">
+          <div>
+            <div class="sf-sec-title">Sync &amp; snapshot run history</div>
+            <div class="sf-sec-sub">Weekly snapshots · last 5 runs.</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp (UTC)</th>
+                  <th>Status</th>
+                  <th class="num">Records</th>
+                  <th class="num">Duration</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="sfRunBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app-common.js"></script>
+<script>
+const MA_MARK="data:image/svg+xml;base64,"+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#1B4DA0'/><g stroke='#fff' stroke-width='2.4' fill='none' stroke-linecap='round'><line x1='30' y1='28' x2='30' y2='72'/><line x1='30' y1='36' x2='72' y2='52'/><line x1='66' y1='30' x2='66' y2='60'/><path d='M30 50 q14 -10 36 2'/></g></svg>`);
+const MA_FULL="data:image/svg+xml;base64,"+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 100'><circle cx='44' cy='50' r='40' fill='#1B4DA0'/><g stroke='#fff' stroke-width='2' fill='none' stroke-linecap='round'><line x1='28' y1='30' x2='28' y2='70'/><line x1='28' y1='37' x2='62' y2='51'/><line x1='57' y1='32' x2='57' y2='58'/><path d='M28 50 q12 -9 31 2'/></g><g fill='#1B4DA0' font-family='Poppins,Arial,sans-serif' font-weight='600'><text x='100' y='38' font-size='20' letter-spacing='2'>THE</text><text x='100' y='61' font-size='20' letter-spacing='1'>MILLENNIUM</text><text x='100' y='84' font-size='20' letter-spacing='1'>ALLIANCE</text></g></svg>`);
+document.getElementById('railLogo').src=MA_MARK;
+document.getElementById('railLogoFull').src=MA_FULL;
+function toggleRail(){ const rail=document.getElementById('rail'),btn=document.getElementById('railToggle'); const ex=rail.classList.toggle('is-expanded');
+  btn.setAttribute('aria-label',ex?'Collapse navigation':'Expand navigation');
+  btn.innerHTML='<i data-lucide="'+(ex?'panel-left-close':'panel-left-open')+'"></i>'; if(window.lucide)lucide.createIcons(); }
+function toggleProfile(ev){ if(ev) ev.stopPropagation(); var w=document.getElementById('profileWrap'); if(w) w.classList.toggle('open'); }
+function maLogout(){ try{ sessionStorage.removeItem('maAuthed'); }catch(e){} location.href='login.html'; }
+document.addEventListener('click',function(e){ var w=document.getElementById('profileWrap'); if(w&&w.classList.contains('open')&&!w.contains(e.target)) w.classList.remove('open'); });
+if(window.lucide) lucide.createIcons();
+</script>
+
+<script>
+/* ===== Salesforce — run history + sync action ===== */
+(function(){
+  var esc=(window.MA&&MA.esc)?MA.esc:function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+
+  var RUNS=[
+    {ts:'2026-05-24 23:00 UTC', status:'success', label:'Success', records:'1,842', dur:'11.2s', note:''},
+    {ts:'2026-05-17 23:00 UTC', status:'success', label:'Success', records:'1,798', dur:'11.0s', note:''},
+    {ts:'2026-05-10 23:00 UTC', status:'partial', label:'Partial', records:'1,721', dur:'14.0s', note:'EU region partial — 3 campaigns missed'},
+    {ts:'2026-05-03 23:00 UTC', status:'success', label:'Success', records:'1,689', dur:'11.2s', note:''},
+    {ts:'2026-04-26 23:00 UTC', status:'failed',  label:'Failed',  records:'0',     dur:'0.0s',  note:'Salesforce API rate limit'}
+  ];
+
+  var body=document.getElementById('sfRunBody');
+  if(body){
+    body.innerHTML=RUNS.map(function(r){
+      return '<tr>'
+        +'<td class="ts">'+esc(r.ts)+'</td>'
+        +'<td><span class="upill '+r.status+'"><span class="d"></span>'+esc(r.label)+'</span></td>'
+        +'<td class="num">'+esc(r.records)+'</td>'
+        +'<td class="num">'+esc(r.dur)+'</td>'
+        +'<td class="note">'+(r.note?esc(r.note):'')+'</td>'
+        +'</tr>';
+    }).join('');
+  }
+
+  var syncBtn=document.getElementById('sfSyncNow');
+  if(syncBtn){
+    syncBtn.addEventListener('click',function(){
+      if(syncBtn.disabled) return;
+      syncBtn.disabled=true;
+      syncBtn.innerHTML='<i data-lucide="refresh-cw" class="spin"></i> Syncing…';
+      if(window.lucide) lucide.createIcons();
+      if(window.MA&&MA.toast) MA.toast('Salesforce sync started…',{icon:'refresh-cw'});
+      setTimeout(function(){
+        syncBtn.disabled=false;
+        syncBtn.innerHTML='<i data-lucide="refresh-cw"></i> Sync now';
+        if(window.lucide) lucide.createIcons();
+        if(window.MA&&MA.toast) MA.toast('Salesforce sync complete',{icon:'check',type:'success'});
+      },2000);
+    });
+  }
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

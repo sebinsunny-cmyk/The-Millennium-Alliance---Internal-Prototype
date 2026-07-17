@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Millennium Alliance — Ops Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --color-canvas:#EAEBD9; --color-canvas-tint:#F0F0E8;
+  --color-surface:#FBFCF7; --color-surface-raised:#FFFFFF;
+  --color-panel:#F1F3E8;
+  --color-ink:#1F1F1F; --color-ink-soft:#2A2A2A;
+  --color-text-primary:#1F1F1F; --color-text-secondary:#5E5E55;
+  --color-text-muted:#83837A; --color-text-on-ink:#FBFCF7;
+  --color-border:#E2E3D6; --color-border-strong:#CFCFC2;
+  --color-primary:#6C5CE7; --color-primary-strong:#5B4BD6; --color-primary-50:#F1EFFE;
+  --color-secondary:#3DD6D0; --color-secondary-strong:#2BB8B2;
+  --color-success:#1A8E51; --color-success-bg:#DFF6E8; --color-success-border:#B7E9CC;
+  --color-warning:#B5790A; --color-warning-bg:#FCF1D6; --color-warning-border:#F4DFA3;
+  --color-danger:#C8312F;  --color-danger-bg:#FBE3E1;  --color-danger-border:#F3BEBA;
+  --color-info:#2F8FB8;    --color-info-bg:#E1F2F8;    --color-info-border:#BBE0EC;
+  --color-neutral:#5E5E55; --color-neutral-bg:#EFEFE6; --color-neutral-border:#DDDDD0;
+  --chart-1:#6C5CE7; --chart-2:#3DD6D0; --chart-3:#22C55E;
+  --chart-4:#F0A93A; --chart-5:#A0A0F0; --chart-6:#C9C6F0; --chart-track:#ECEDE2;
+  --font-sans:"Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular","Cascadia Code",Menlo,Consolas,monospace;
+  --text-display:56px; --text-h1:32px; --text-h2:24px; --text-h3:18px;
+  --text-body-lg:16px; --text-body:14px; --text-label:13px;
+  --text-caption:12px; --text-micro:11px;
+  --leading-tight:1.1; --leading-snug:1.3; --leading-normal:1.5; --leading-relaxed:1.65;
+  --tracking-tighter:-.03em; --tracking-tight:-.01em; --tracking-normal:0;
+  --tracking-wide:.04em; --tracking-wider:.08em;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+  --radius-xl:20px; --radius-2xl:28px; --radius-pill:999px;
+  --shadow-xs:0 1px 2px rgba(31,31,31,.04);
+  --shadow-sm:0 2px 8px rgba(31,31,31,.05);
+  --shadow-md:0 6px 20px rgba(31,31,31,.06);
+  --shadow-lg:0 16px 40px rgba(31,31,31,.10);
+  --shadow-pop:0 24px 60px rgba(31,31,31,.16);
+  --ease-standard:cubic-bezier(.2,0,.2,1); --dur-fast:120ms; --dur-base:200ms;
+  --focus-ring:0 0 0 3px rgba(108,92,231,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--color-canvas);color:var(--color-text-primary);
+  -webkit-font-smoothing:antialiased;line-height:var(--leading-normal);font-size:var(--text-body)}
+button,input,select,textarea{font-family:var(--font-sans)}
+
+.layout{display:flex;height:100vh;overflow:hidden;padding:var(--space-3);gap:var(--space-3)}
+.rail{width:64px;flex:none;background:var(--color-panel);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;align-items:center;padding:var(--space-3) 0;gap:var(--space-2);
+  position:sticky;top:var(--space-3);height:calc(100vh - var(--space-6));z-index:20;
+  transition:width var(--dur-base) var(--ease-standard)}
+.rail .logo{width:40px;height:40px;flex:none;display:grid;place-items:center;margin-bottom:var(--space-3)}
+.rail .logo img{width:100%;height:100%;object-fit:contain;display:block}
+.rail .logo-full{display:none;align-self:center;margin-bottom:var(--space-3)}
+.rail .logo-full img{height:34px;width:auto;display:block}
+.rail.is-expanded .logo{display:none}
+.rail.is-expanded .logo-full{display:block}
+.rail .spacer{flex:1}
+.nav-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;position:relative;
+  font-family:var(--font-sans);display:grid;place-items:center;color:var(--color-text-secondary);
+  transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.nav-btn svg{width:20px;height:20px}
+.nav-btn:hover{background:var(--color-surface);color:var(--color-text-primary)}
+.nav-btn.active{background:var(--color-ink);color:#fff}
+.nav-btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.nav-btn .nav-label{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%) translateX(-4px);
+  background:var(--color-ink);color:var(--color-text-on-ink);font-size:var(--text-micro);font-weight:500;
+  padding:5px 9px;border-radius:var(--radius-sm);white-space:nowrap;box-shadow:var(--shadow-lg);z-index:100;
+  opacity:0;visibility:hidden;pointer-events:none;display:none;
+  transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-standard)}
+.nav-btn .nav-label::after{content:"";position:absolute;right:100%;top:50%;transform:translateY(-50%);
+  border:5px solid transparent;border-right-color:var(--color-ink)}
+.rail:not(.is-expanded) .nav-btn .nav-label{display:block}
+.rail:not(.is-expanded) .nav-btn:hover .nav-label,
+.rail:not(.is-expanded) .nav-btn:focus-visible .nav-label{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
+.rail.is-expanded{width:220px;align-items:stretch;padding-left:var(--space-3);padding-right:var(--space-3)}
+.rail .rail-toggle{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;
+  font-family:var(--font-sans);display:grid;place-items:center;color:var(--color-text-secondary);align-self:center;
+  transition:background var(--dur-fast) var(--ease-standard)}
+.rail .rail-toggle:hover{background:var(--color-surface);color:var(--color-text-primary)}
+.rail.is-expanded .nav-btn{display:flex;align-items:center;width:100%;justify-content:flex-start;gap:var(--space-3);padding:0 var(--space-3);border-radius:var(--radius-md);height:40px}
+.rail.is-expanded .nav-btn svg{flex:none}
+.rail.is-expanded .nav-btn .nav-label{position:static;transform:none;opacity:1;visibility:visible;display:inline;background:none;color:inherit;box-shadow:none;padding:0;font-size:var(--text-label);font-weight:500}
+.rail.is-expanded .nav-btn .nav-label::after{display:none}
+
+.content{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}
+.header{display:flex;align-items:center;gap:var(--space-3);background:var(--color-panel);
+  border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-3) var(--space-5)}
+.header .title{font-size:var(--text-h2);font-weight:600;letter-spacing:var(--tracking-tight);margin-right:auto}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--color-surface);cursor:pointer;
+  display:grid;place-items:center;color:var(--color-text-secondary);position:relative}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:hover{background:var(--color-canvas-tint);color:var(--color-text-primary)}
+.icon-btn .badge{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--color-danger);border:1.5px solid var(--color-surface)}
+.profile{display:inline-flex;align-items:center;gap:var(--space-2);background:var(--color-surface);
+  border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:4px 10px 4px 4px;font-family:var(--font-sans);cursor:pointer}
+.profile .pfp{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--color-primary);color:#fff;font-size:var(--text-caption);font-weight:600}
+.profile .pname{font-size:var(--text-label);font-weight:500}
+.profile .chev{width:14px;height:14px}
+
+.panel{flex:1;background:var(--color-panel);border:1px solid var(--color-border);
+  border-radius:var(--radius-xl);padding:var(--space-6);display:flex;flex-direction:column;gap:var(--space-5);min-height:0;overflow:hidden}
+.scroll-area{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--space-5)}
+.scroll-area{scrollbar-width:thin;scrollbar-color:var(--color-border-strong) transparent}
+.scroll-area::-webkit-scrollbar{width:8px;height:8px}
+.scroll-area::-webkit-scrollbar-track{background:transparent}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--color-border-strong);border-radius:var(--radius-pill);border:2px solid transparent;background-clip:content-box}
+.scroll-area:hover::-webkit-scrollbar-thumb{background:var(--color-text-muted);background-clip:content-box;border:2px solid transparent}
+
+.page-head{display:flex;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap}
+.page-head h1{font-size:var(--text-h1);font-weight:600;letter-spacing:var(--tracking-tight);line-height:var(--leading-tight)}
+.page-head .sub{font-size:var(--text-label);color:var(--color-text-secondary);margin-top:2px}
+
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-3);padding:var(--space-12);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg)}
+.empty .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--color-neutral-bg);color:var(--color-text-muted)}
+.empty .ic svg{width:24px;height:24px}
+.hidden{display:none!important}
+
+/* ===== segmented tabs (consistent with the app) ===== */
+.seg{display:inline-flex;align-self:flex-start;width:auto;background:var(--color-canvas-tint);border:1px solid var(--color-border);border-radius:var(--radius-pill);padding:3px;flex-wrap:wrap}
+.seg button{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;cursor:pointer;font-family:var(--font-sans);font-size:var(--text-label);font-weight:500;color:var(--color-text-secondary);padding:6px 14px;border-radius:var(--radius-pill);transition:background var(--dur-fast) var(--ease-standard)}
+.seg button svg{width:15px;height:15px}
+.seg button.active{background:var(--color-surface);color:var(--color-text-primary);box-shadow:var(--shadow-sm)}
+.seg button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+/* ===== primary / secondary buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--text-label);font-weight:600;
+  border-radius:var(--radius-pill);padding:9px 16px;cursor:pointer;border:1px solid transparent;white-space:nowrap;line-height:1;
+  transition:background var(--dur-fast) var(--ease-standard),border-color var(--dur-fast) var(--ease-standard)}
+.btn svg{width:16px;height:16px}
+.btn.primary{background:var(--color-primary);color:#fff}
+.btn.primary:hover{background:var(--color-primary-strong)}
+.btn.secondary{background:var(--color-surface);border-color:var(--color-border-strong);color:var(--color-text-primary)}
+.btn.secondary:hover{background:var(--color-canvas-tint);border-color:var(--color-text-muted)}
+.btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.count-chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 11px;border-radius:var(--radius-pill);background:var(--color-primary);color:#fff;font-size:var(--text-label);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.count-chip.mini{min-width:20px;height:20px;padding:0 7px;background:var(--color-secondary-strong);color:#fff;font-size:var(--text-micro);font-weight:600}
+#repBody td.num,#ovBody td.num{font-weight:600}
+
+/* ===== tabs / panels ===== */
+.tab-panel{display:flex;flex-direction:column;gap:var(--space-5)}
+
+/* ===== report toolbar ===== */
+.rpt-toolbar{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+.rpt-period{align-self:center}
+.rpt-actions{margin-left:auto;display:flex;gap:var(--space-2);flex-wrap:wrap}
+
+/* ===== card ===== */
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:var(--space-6);display:flex;flex-direction:column}
+.card-h{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);flex-wrap:wrap}
+.card-h h2{font-size:var(--text-h3);font-weight:600;display:flex;align-items:center;gap:8px}
+.card-h h2 svg{width:18px;height:18px;color:var(--color-text-muted);flex:none}
+.card-h .sp{margin-left:auto;display:flex;align-items:center;gap:var(--space-3)}
+.linkbtn{font-size:var(--text-caption);font-weight:600;color:var(--color-primary-strong);text-decoration:none;display:inline-flex;align-items:center;gap:5px;background:transparent;border:none;cursor:pointer;font-family:var(--font-sans)}
+.linkbtn:hover{text-decoration:underline}
+.linkbtn svg{width:14px;height:14px}
+.custom-note{display:flex;align-items:center;gap:8px;font-size:var(--text-label);color:var(--color-text-secondary);background:var(--color-canvas-tint);border:1px dashed var(--color-border-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+.custom-note svg{width:16px;height:16px;color:var(--color-text-muted);flex:none}
+
+/* ===== report cards stack — consistent vertical rhythm ===== */
+#reportRoot{display:flex;flex-direction:column;gap:var(--space-5)}
+.card-h h2 .count-chip{margin-left:2px}
+.subhead .count-chip{margin-left:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5);align-items:stretch}
+.two-col>.card{min-width:0}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* ===== custom date-range control (period = Custom) ===== */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:var(--text-label);font-weight:600;color:var(--color-text-primary)}
+.custom-range{display:flex;align-items:flex-end;flex-wrap:wrap;gap:var(--space-3);
+  background:var(--color-canvas-tint);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-4)}
+.custom-range .field{min-width:170px}
+.custom-range .btn{height:40px}
+
+/* ===== custom DS date-picker (themed replacement for native input[type=date]) ===== */
+.dp{position:relative}
+.dp-trigger{display:inline-flex;align-items:center;gap:8px;width:100%;min-width:170px;height:40px;
+  background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:var(--radius-md);
+  padding:0 12px;font-family:var(--font-sans);font-size:var(--text-body);color:var(--color-text-primary);cursor:pointer;
+  transition:border-color var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard)}
+.dp-trigger svg{width:16px;height:16px;color:var(--color-text-muted);flex:none}
+.dp-trigger .dp-val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dp-trigger:hover{border-color:var(--color-text-muted)}
+.dp-trigger:focus-visible{outline:none;border-color:var(--color-primary);box-shadow:var(--focus-ring)}
+.dp.open .dp-trigger{border-color:var(--color-primary);box-shadow:var(--focus-ring)}
+.dp-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:120;display:none;width:264px;
+  background:var(--color-surface-raised);border:1px solid var(--color-border);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-pop);padding:var(--space-4)}
+.dp.open .dp-pop{display:block}
+.dp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:var(--space-3)}
+.dp-nav{width:30px;height:30px;border-radius:var(--radius-sm);border:none;background:transparent;cursor:pointer;
+  display:grid;place-items:center;color:var(--color-text-secondary);
+  transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.dp-nav:hover{background:var(--color-canvas-tint);color:var(--color-text-primary)}
+.dp-nav:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dp-nav svg{width:16px;height:16px}
+.dp-title{font-size:var(--text-label);font-weight:600;color:var(--color-text-primary)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-wd{text-align:center;font-size:var(--text-micro);font-weight:600;color:var(--color-text-muted);
+  text-transform:uppercase;letter-spacing:var(--tracking-wide);padding:4px 0}
+.dp-day{min-height:32px;border:none;background:transparent;cursor:pointer;border-radius:var(--radius-sm);
+  font-family:var(--font-sans);font-size:var(--text-caption);color:var(--color-text-primary);font-variant-numeric:tabular-nums;
+  display:grid;place-items:center;transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.dp-day:hover{background:var(--color-canvas-tint)}
+.dp-day:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dp-day.oth{color:var(--color-text-muted);opacity:.5}
+.dp-day.today{box-shadow:inset 0 0 0 1px var(--color-border-strong)}
+.dp-day.sel{background:var(--color-primary);color:#fff;font-weight:600}
+.dp-day.sel:hover{background:var(--color-primary-strong)}
+.cr-msg{display:none;align-items:center;gap:6px;font-size:var(--text-caption);font-weight:500;color:var(--color-danger)}
+.cr-msg.show{display:inline-flex}
+.cr-msg svg{width:14px;height:14px;flex:none}
+
+/* ===== KPI tiles ===== */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3)}
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.kpi-row{grid-template-columns:1fr}}
+.kpi{background:color-mix(in srgb, var(--color-canvas-tint) 45%, var(--color-surface));border:1px solid color-mix(in srgb, var(--color-border) 60%, transparent);border-radius:var(--radius-md);padding:var(--space-4)}
+.kpi .k{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted)}
+.kpi .v{font-size:var(--text-h2);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
+.kpi .s{font-size:var(--text-caption);color:var(--color-text-secondary);margin-top:2px}
+
+/* ===== region breakdown ===== */
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-top:var(--space-5)}
+@media(max-width:800px){.regions{grid-template-columns:1fr}}
+.region{border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-4);background:var(--color-surface)}
+.region h4{font-size:var(--text-label);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:var(--space-3)}
+.region h4 svg{width:16px;height:16px;color:var(--color-text-muted)}
+.region .rstats{display:flex;flex-wrap:wrap;gap:var(--space-5)}
+.region .rstat{display:flex;flex-direction:column;gap:2px}
+.region .rstat b{font-size:var(--text-h3);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.region .rstat span{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted)}
+
+/* ===== tables ===== */
+.table-wrap{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:var(--text-micro);font-weight:600;text-transform:uppercase;letter-spacing:var(--tracking-wide);
+  color:var(--color-text-muted);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border);white-space:nowrap;background:var(--color-surface)}
+thead th.num,tbody td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-border);font-size:var(--text-label);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background var(--dur-fast) var(--ease-standard)}
+tbody tr:hover{background:var(--color-canvas-tint)}
+tbody tr.xtra.hidden{display:none}
+.rank{color:var(--color-text-muted);font-weight:700;font-variant-numeric:tabular-nums}
+.rrep{display:flex;align-items:center;gap:var(--space-3)}
+.rrep .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:var(--text-micro)}
+.viewall{margin-top:var(--space-3);align-self:flex-start;border:none;background:transparent;cursor:pointer;color:var(--color-primary-strong);font-family:var(--font-sans);font-size:var(--text-caption);font-weight:600;padding:4px 0}
+.viewall:hover{text-decoration:underline}
+
+/* ===== dinners ===== */
+.subhead{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted);font-weight:600;margin:var(--space-4) 0 var(--space-2);display:flex;align-items:center;gap:8px}
+.subhead:first-child{margin-top:0}
+.subhead svg{width:14px;height:14px}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-3)}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}}
+.dcard{border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);background:var(--color-surface);display:flex;flex-direction:column;gap:6px}
+.dcard .dnm{font-weight:600;font-size:var(--text-label);font-family:var(--font-mono)}
+.dcard .drow{display:flex;flex-wrap:wrap;gap:12px;font-size:var(--text-caption);color:var(--color-text-secondary)}
+.dcard .drow .di{display:inline-flex;align-items:center;gap:5px}
+.dcard .drow .di svg{width:13px;height:13px;color:var(--color-text-muted);flex:none}
+.dcard .drow .di b{color:var(--color-text-primary);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ===== grade split chips ===== */
+.gsplit{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.gcell{display:inline-flex;align-items:center;gap:5px;font-size:var(--text-caption);color:var(--color-text-secondary)}
+.gcell .d{width:9px;height:9px;border-radius:2px;flex:none}
+.gcell b{font-weight:700;color:var(--color-text-primary)}
+.gcell.mut{color:var(--color-text-muted)}
+
+/* ===== event group expandable card ===== */
+.egroup{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-xs);overflow:hidden}
+.egroup+.egroup{margin-top:var(--space-3)}
+.egroup-head{display:flex;align-items:center;gap:var(--space-3);width:100%;background:transparent;border:none;cursor:pointer;padding:var(--space-4);text-align:left;font-family:var(--font-sans)}
+.egroup-head:hover{background:var(--color-canvas-tint)}
+.egroup-head .eg-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+.egroup-head .eg-title{font-weight:600;font-size:var(--text-label);color:var(--color-text-primary)}
+.egroup-head .eg-dates{font-size:var(--text-caption);color:var(--color-text-muted)}
+.egroup-head .eg-n{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--text-body);white-space:nowrap}
+.egroup-head .eg-n small{font-size:var(--text-micro);font-weight:600;color:var(--color-text-muted);margin-left:3px}
+.egroup-head .eg-caret{width:16px;height:16px;color:var(--color-text-muted);transition:transform var(--dur-fast) var(--ease-standard);flex:none}
+.egroup.open .eg-caret{transform:rotate(180deg)}
+.egroup-body{display:none;padding:0 var(--space-4) var(--space-4);border-top:1px solid var(--color-border)}
+.egroup.open .egroup-body{display:block}
+.etrk{padding:var(--space-3) 0;border-bottom:1px solid var(--color-border)}
+.etrk:last-child{border-bottom:none}
+.etrk:has(+ .eg-meta){border-bottom:none}
+.etrk-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3)}
+.etrk-code{font-weight:600;font-size:var(--text-label);font-family:var(--font-mono)}
+.etrk-n{font-weight:700;font-variant-numeric:tabular-nums}
+.etrk-n small{font-size:var(--text-micro);font-weight:600;color:var(--color-text-muted);margin-left:3px}
+.etrk-sub{display:flex;flex-wrap:wrap;gap:10px;margin-top:7px;font-size:var(--text-caption);color:var(--color-text-muted)}
+.etrk-sub b{color:var(--color-text-primary);font-weight:700}
+.eg-meta{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--color-border)}
+.eg-meta .mtile{background:var(--color-canvas-tint);border-radius:var(--radius-sm);padding:6px 10px;font-size:var(--text-caption);color:var(--color-text-secondary)}
+.eg-meta .mtile b{font-weight:700;color:var(--color-text-primary)}
+
+/* ===== WoW Trends ===== */
+.wow-weeklabel{font-size:var(--text-label);color:var(--color-text-muted);font-weight:500;align-self:center}
+.wow-win{align-self:center}
+.wow-missing{display:flex;align-items:center;gap:8px;font-size:var(--text-label);color:var(--color-text-secondary);background:var(--color-warning-bg);border:1px solid var(--color-warning-border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4)}
+.wow-missing svg{width:16px;height:16px;color:var(--color-warning);flex:none}
+#wowRoot{display:flex;flex-direction:column;gap:var(--space-5)}
+.wow-chip{display:inline-flex;align-items:center;gap:3px;font-size:var(--text-caption);font-weight:700;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:var(--radius-pill);line-height:1.5;white-space:nowrap}
+.wow-chip.up{background:var(--color-success-bg);color:var(--color-success)}
+.wow-chip.dn{background:var(--color-danger-bg);color:var(--color-danger)}
+.wow-chip.neu{background:var(--color-neutral-bg);color:var(--color-text-muted)}
+.wkpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+@media(max-width:1100px){.wkpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.wkpi-row{grid-template-columns:1fr}}
+.wkpi{background:color-mix(in srgb, var(--color-canvas-tint) 45%, var(--color-surface));border:1px solid color-mix(in srgb, var(--color-border) 60%, transparent);border-radius:var(--radius-md);padding:var(--space-4);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.wkpi .k{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted)}
+.wkpi .vrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wkpi .v{font-size:var(--text-h2);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.wkpi .s{font-size:var(--text-micro);color:var(--color-text-muted)}
+.wkpi .spark{margin-top:auto;width:100%;height:52px;overflow:hidden;position:relative;border-radius:var(--radius-sm)}
+.wkpi .spark .wow-svg{width:100%;height:100%;display:block;overflow:hidden}
+.wow-charts{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5);align-items:stretch}
+.wow-charts .wow-plot .wow-svg{width:100%;height:auto;display:block}
+@media(max-width:900px){.wow-charts{grid-template-columns:1fr}}
+.wow-chart-box{min-width:0}
+.wow-chart-title{font-size:var(--text-label);font-weight:600;margin-bottom:var(--space-1)}
+.wow-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--text-caption);color:var(--color-text-secondary);margin-bottom:var(--space-2)}
+.wow-legend .lg{display:inline-flex;align-items:center;gap:6px}
+.wow-legend .lg i{width:14px;height:3px;border-radius:2px;display:inline-block;flex:none}
+.wow-svg{width:100%;height:auto;display:block;overflow:visible}
+/* interactive trend-chart hover */
+.wow-plot{position:relative}
+.wow-plot .wow-svg{cursor:crosshair}
+.wow-hover{opacity:0;transition:opacity var(--dur-fast) var(--ease-standard);pointer-events:none}
+.wow-hover.on{opacity:1}
+.wow-hover .wguide{stroke:var(--color-border-strong);stroke-width:1;stroke-dasharray:3 3}
+.wow-hover .wdot{stroke:var(--color-surface);stroke-width:2}
+.wow-tip{position:absolute;left:0;top:0;pointer-events:none;z-index:6;
+  background:var(--color-ink);color:var(--color-text-on-ink);font-size:var(--text-caption);line-height:1.35;
+  padding:7px 10px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);white-space:nowrap;
+  transform:translate(-50%,calc(-100% - 10px));opacity:0;transition:opacity var(--dur-fast) var(--ease-standard)}
+.wow-tip.on{opacity:1}
+.wow-tip .tt-wk{font-weight:600;margin-bottom:5px}
+.wow-tip .tt-row{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.wow-tip .tt-row+.tt-row{margin-top:3px}
+.wow-tip .tt-row i{width:9px;height:9px;border-radius:2px;flex:none;display:inline-block}
+.wow-tip .tt-row span{color:var(--color-text-on-ink);opacity:.85}
+.wow-tip .tt-row b{margin-left:auto;padding-left:14px;font-weight:700}
+.gmix{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3)}
+@media(max-width:700px){.gmix{grid-template-columns:repeat(2,1fr)}}
+.gmix-cell{border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);background:var(--color-surface);display:flex;flex-direction:column;gap:7px}
+.gmix-top{display:flex;align-items:center;gap:8px}
+.gmix-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.gmix-name{font-size:var(--text-label);font-weight:600}
+.gmix-vrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gmix-v{font-size:var(--text-h3);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.gmix-bar{height:6px;border-radius:var(--radius-pill);background:var(--chart-track);overflow:hidden}
+.gmix-bar>span{display:block;height:100%;border-radius:var(--radius-pill)}
+.gmix-prev{font-size:var(--text-micro);color:var(--color-text-muted)}
+.wow-camp-name{font-weight:600}
+.wow-spark-cell{width:104px}
+.wow-spark-cell .wow-svg{height:26px}
+
+/* ===== At-Risk Events ===== */
+.risk-toolbar{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+.risk-switch{display:inline-flex;align-items:center;gap:8px;font-size:var(--text-label);font-weight:500;color:var(--color-text-primary);cursor:pointer;user-select:none;position:relative}
+.risk-switch input{position:absolute;opacity:0;width:0;height:0}
+.risk-switch .track{width:38px;height:22px;border-radius:var(--radius-pill);background:var(--color-border-strong);position:relative;transition:background var(--dur-fast) var(--ease-standard);flex:none}
+.risk-switch .track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:var(--shadow-xs);transition:transform var(--dur-fast) var(--ease-standard)}
+.risk-switch input:checked+.track{background:var(--color-primary)}
+.risk-switch input:checked+.track::after{transform:translateX(16px)}
+.risk-switch input:focus-visible+.track{box-shadow:var(--focus-ring)}
+.risk-toolbar-right{margin-left:auto;display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap}
+.risk-switch-group{display:inline-flex;align-items:center;gap:var(--space-2)}
+.rl-n{font-weight:600;color:var(--color-text-primary);font-variant-numeric:tabular-nums;margin-left:1px}
+.risk-legend{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:var(--text-caption);color:var(--color-text-secondary);align-items:center;
+  border:1px solid var(--color-border);background:var(--color-surface);border-radius:var(--radius-pill);padding:6px 14px}
+.risk-legend .rl{display:inline-flex;align-items:center;gap:6px}
+.risk-legend .rl .dot{width:9px;height:9px;border-radius:50%;flex:none}
+/* info icon + DS hover tooltip (how risk is scored) */
+.risk-info-btn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--color-text-muted);cursor:help;
+  transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.risk-info-btn:hover,.risk-info-btn:focus-visible{color:var(--color-text-secondary);background:var(--color-canvas-tint);outline:none}
+.risk-info-btn svg{width:16px;height:16px}
+.tip-wrap{position:relative;display:inline-flex}
+.tip-wrap .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(3px);background:var(--color-ink);
+  color:var(--color-text-on-ink);font-family:var(--font-sans);font-size:var(--text-caption);font-weight:500;line-height:1.4;padding:6px 10px;border-radius:var(--radius-sm);white-space:nowrap;
+  box-shadow:var(--shadow-lg);opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-standard);z-index:61}
+.tip-wrap .tip::after{content:"";position:absolute;top:100%;left:50%;width:8px;height:8px;margin-left:-4px;margin-top:-4px;background:var(--color-ink);transform:rotate(45deg)}
+.tip-wrap:hover .tip,.tip-wrap:focus-within .tip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+/* wide, wrapping variant — anchored to the right, opens downward (avoids clipping at panel top) */
+.tip-wrap .tip.tip-wide{left:auto;right:0;bottom:auto;top:calc(100% + 8px);transform:translateY(-3px);
+  white-space:normal;width:300px;max-width:300px;text-align:left;padding:12px 14px;line-height:var(--leading-snug)}
+.tip-wrap .tip.tip-wide::after{top:auto;bottom:100%;left:auto;right:14px;margin-left:0;margin-top:0;margin-bottom:-4px}
+.tip-wrap:hover .tip.tip-wide,.tip-wrap:focus-within .tip.tip-wide{transform:translateY(0)}
+.risk-info-tip .rn-title{font-weight:600;margin-bottom:8px;font-size:var(--text-caption)}
+.risk-info-tip .rn-rule{display:block}
+.risk-info-tip .rn-rule+.rn-rule{margin-top:7px}
+.risk-info-tip .rn-rule b{color:var(--color-text-on-ink);font-weight:700}
+.risk-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3)}
+@media(max-width:700px){.risk-summary{grid-template-columns:repeat(2,1fr)}}
+.rsum{background:color-mix(in srgb, var(--color-canvas-tint) 45%, var(--color-surface));border:1px solid color-mix(in srgb, var(--color-border) 60%, transparent);border-radius:var(--radius-md);padding:var(--space-4);display:flex;flex-direction:column;gap:5px}
+.rsum .rs-top{display:flex;align-items:center;gap:8px}
+.rsum .rs-dot{width:11px;height:11px;border-radius:50%;flex:none}
+.rsum .rs-k{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted);font-weight:600}
+.rsum .rs-v{font-size:var(--text-h2);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.rsum.sev-red .rs-dot{background:var(--color-danger)} .rsum.sev-red .rs-v{color:var(--color-danger)}
+.rsum.sev-yellow .rs-dot{background:var(--color-warning)} .rsum.sev-yellow .rs-v{color:var(--color-warning)}
+.rsum.sev-green .rs-dot{background:var(--color-success)} .rsum.sev-green .rs-v{color:var(--color-success)}
+.rsum.sev-total .rs-dot{background:var(--color-text-muted)}
+.risk-list{display:flex;flex-direction:column;gap:var(--space-4)}
+.risk-empty{display:flex;align-items:center;gap:10px;font-size:var(--text-label);color:var(--color-text-secondary);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5)}
+.risk-empty svg{width:18px;height:18px;color:var(--color-success);flex:none}
+.revent{background:var(--color-surface);border:1px solid var(--color-border);border-left:4px solid var(--color-border-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-xs);overflow:hidden}
+.revent.sev-red{border-left-color:var(--color-danger)}
+.revent.sev-yellow{border-left-color:var(--color-warning)}
+.revent.sev-green{border-left-color:var(--color-success)}
+.revent-head{display:flex;flex-direction:column;gap:var(--space-3);width:100%;background:transparent;border:none;cursor:pointer;padding:var(--space-4);text-align:left;font-family:var(--font-sans)}
+.revent-head:hover{background:var(--color-canvas-tint)}
+.revent-head:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+/* header row: severity badge · event name · region+type + date · caret */
+.revent-header{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
+.revent-header .sev-badge{margin-top:0}
+.rh-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.sev-badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--text-caption);font-weight:700;padding:3px 10px;border-radius:var(--radius-pill);line-height:1.4;white-space:nowrap;border:1px solid transparent;flex:none;margin-top:1px}
+.sev-badge .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.sev-badge.sev-red{background:var(--color-danger-bg);color:var(--color-danger);border-color:var(--color-danger-border)} .sev-badge.sev-red .dot{background:var(--color-danger)}
+.sev-badge.sev-yellow{background:var(--color-warning-bg);color:var(--color-warning);border-color:var(--color-warning-border)} .sev-badge.sev-yellow .dot{background:var(--color-warning)}
+.sev-badge.sev-green{background:var(--color-success-bg);color:var(--color-success);border-color:var(--color-success-border)} .sev-badge.sev-green .dot{background:var(--color-success)}
+.revent-title{font-weight:600;font-size:var(--text-body-lg);color:var(--color-text-primary);letter-spacing:var(--tracking-tight);line-height:var(--leading-snug);min-width:0}
+.rtag{display:inline-flex;align-items:center;font-size:var(--text-micro);font-weight:600;color:var(--color-text-secondary);background:var(--color-neutral-bg);border:1px solid var(--color-neutral-border);border-radius:var(--radius-pill);padding:1px 9px;white-space:nowrap}
+.revent-dates{font-size:var(--text-caption);color:var(--color-text-muted)}
+/* metrics row: evenly-spaced labeled stat items */
+.revent-stats{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6)}
+.rstat{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rstat-k{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted);font-weight:600}
+.rstat-v{font-size:var(--text-body);font-weight:700;color:var(--color-text-primary);font-variant-numeric:tabular-nums;line-height:1.2}
+/* triggered rules */
+.revent-flags{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)}
+.revent-flags .rflags-k{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted);font-weight:600}
+.rchips{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{display:inline-flex;align-items:center;gap:5px;font-size:var(--text-micro);font-weight:600;padding:2px 9px;border-radius:var(--radius-pill);line-height:1.5;white-space:nowrap;border:1px solid transparent}
+.rchip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.rchip.sev-red{background:var(--color-danger-bg);color:var(--color-danger);border-color:var(--color-danger-border)} .rchip.sev-red .dot{background:var(--color-danger)}
+.rchip.sev-yellow{background:var(--color-warning-bg);color:var(--color-warning);border-color:var(--color-warning-border)} .rchip.sev-yellow .dot{background:var(--color-warning)}
+.revent-caret{width:18px;height:18px;color:var(--color-text-muted);transition:transform var(--dur-fast) var(--ease-standard);flex:none}
+.revent.open .revent-caret{transform:rotate(180deg)}
+.revent-body{display:none;padding:0 var(--space-4) var(--space-4);border-top:1px solid var(--color-border)}
+.revent.open .revent-body{display:block}
+.revent-detail{padding-top:var(--space-4)}
+/* neatly-spaced expanded content (scoped so shared report styles are untouched) */
+.revent-body .etrk{padding:var(--space-4) 0}
+.revent-body .eg-meta{gap:var(--space-2) var(--space-3);margin-top:var(--space-4);padding-top:var(--space-4)}
+.revent-body .etrk-sub{gap:var(--space-2) var(--space-4);margin-top:var(--space-3)}
+
+/* ===== Delegate Stats ===== */
+.dstat-toolbar{align-items:center}
+#dstatRoot{display:flex;flex-direction:column;gap:var(--space-5)}
+/* period multi-select dropdown (DS-styled) */
+.ds-period{position:relative;align-self:center}
+.ds-period-trigger{display:inline-flex;align-items:center;gap:8px;height:40px;background:var(--color-surface);
+  border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:0 12px;
+  font-family:var(--font-sans);font-size:var(--text-body);color:var(--color-text-primary);cursor:pointer;
+  transition:border-color var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard)}
+.ds-period-trigger svg{width:16px;height:16px;color:var(--color-text-muted);flex:none}
+.ds-period-trigger .ds-period-chev{margin-left:2px;transition:transform var(--dur-fast) var(--ease-standard)}
+.ds-period-trigger:hover{border-color:var(--color-text-muted)}
+.ds-period-trigger:focus-visible{outline:none;border-color:var(--color-primary);box-shadow:var(--focus-ring)}
+.ds-period.open .ds-period-trigger{border-color:var(--color-primary);box-shadow:var(--focus-ring)}
+.ds-period.open .ds-period-chev{transform:rotate(180deg)}
+.ds-period-label{font-weight:500;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.ds-period-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:130;display:none;min-width:230px;max-height:340px;overflow:auto;
+  background:var(--color-surface-raised);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-pop);padding:var(--space-2)}
+.ds-period.open .ds-period-pop{display:block}
+.ds-period-tools{display:flex;gap:var(--space-2);padding:var(--space-1) var(--space-2) var(--space-2);border-bottom:1px solid var(--color-border);margin-bottom:var(--space-1)}
+.ds-period-tool{border:none;background:transparent;cursor:pointer;font-family:var(--font-sans);font-size:var(--text-caption);font-weight:600;color:var(--color-primary-strong);padding:4px 6px;border-radius:var(--radius-sm)}
+.ds-period-tool:hover{background:var(--color-canvas-tint)}
+.ds-opt{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-label);color:var(--color-text-primary);user-select:none;position:relative}
+.ds-opt:hover{background:var(--color-canvas-tint)}
+.ds-opt input{position:absolute;opacity:0;width:0;height:0}
+.ds-opt .ds-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--color-border-strong);flex:none;display:grid;place-items:center;color:#fff;background:var(--color-surface);transition:background var(--dur-fast) var(--ease-standard),border-color var(--dur-fast) var(--ease-standard)}
+.ds-opt .ds-check svg{width:12px;height:12px;opacity:0}
+.ds-opt input:checked+.ds-check{background:var(--color-primary);border-color:var(--color-primary)}
+.ds-opt input:checked+.ds-check svg{opacity:1}
+.ds-opt input:focus-visible+.ds-check{box-shadow:var(--focus-ring)}
+.ds-opt .ds-opt-label{flex:1}
+/* KPI grid (3x2) */
+.ds-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+@media(max-width:900px){.ds-kpi-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.ds-kpi-row{grid-template-columns:1fr}}
+.ds-kpi-row .kpi{display:flex;flex-direction:column;gap:2px}
+.ds-kpi-row .kpi .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* leaderboard */
+.ds-lead{display:flex;flex-direction:column}
+.ds-lead-head,.ds-lead-row{display:grid;grid-template-columns:30px minmax(120px,1fr) 168px 168px;align-items:center;gap:var(--space-4)}
+.ds-lead-head{padding:0 var(--space-1) var(--space-2);border-bottom:1px solid var(--color-border)}
+.ds-lead-head .ds-hh{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted);font-weight:600}
+.ds-lead-head .ds-mh{font-size:var(--text-micro);text-transform:uppercase;letter-spacing:var(--tracking-wide);color:var(--color-text-muted);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:none;border:none;font-family:var(--font-sans);padding:0}
+.ds-lead-head .ds-mh:hover,.ds-lead-head .ds-mh.active{color:var(--color-text-primary)}
+.ds-lead-head .ds-mh svg{width:12px;height:12px}
+.ds-lead-row{padding:9px var(--space-1);border-bottom:1px solid var(--color-border)}
+.ds-lead-row:last-child{border-bottom:none}
+.ds-lead-row.xtra.hidden{display:none}
+.ds-rank{color:var(--color-text-muted);font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--text-caption)}
+.ds-rep{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.ds-rep .av{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;font-size:var(--text-micro)}
+.ds-rep .nm{font-size:var(--text-label);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-metric{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.ds-deals{padding-right:var(--space-5)}
+.ds-points{border-left:1px solid var(--color-border-strong);padding-left:var(--space-5)}
+.ds-bar{flex:1;height:8px;border-radius:var(--radius-pill);background:var(--chart-track);overflow:hidden;min-width:24px}
+.ds-bar>i{display:block;height:100%;border-radius:var(--radius-pill)}
+.ds-val{font-variant-numeric:tabular-nums;font-weight:600;font-size:var(--text-caption);min-width:52px;text-align:right;flex:none}
+/* trend */
+.ds-trend-plot{margin-top:var(--space-3)}
+.ds-trend-plot .wow-svg{width:100%;height:auto;display:block}
+/* table */
+.ds-table-tools{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-3)}
+.ds-search{display:inline-flex;align-items:center;gap:8px;height:38px;background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:0 12px;min-width:220px}
+.ds-search svg{width:16px;height:16px;color:var(--color-text-muted);flex:none}
+.ds-search input{border:none;background:transparent;outline:none;font-family:var(--font-sans);font-size:var(--text-body);color:var(--color-text-primary);width:100%}
+.ds-table-wrap{max-height:560px;overflow:auto}
+.ds-table-wrap thead th{position:sticky;top:0;z-index:2}
+.ds-th-sort{cursor:pointer;user-select:none}
+.ds-th-sort:hover{color:var(--color-text-primary)}
+.ds-th-sort .ds-arrow{opacity:.45;margin-left:3px}
+.ds-th-sort.active{color:var(--color-text-primary)}
+.ds-th-sort.active .ds-arrow{opacity:1}
+.ds-table-empty{padding:var(--space-6);text-align:center;color:var(--color-text-secondary);font-size:var(--text-label)}
+@media(max-width:860px){.layout{flex-direction:column}.rail{width:100%;height:auto;flex-direction:row;position:static}.rail .spacer{display:none}.search{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="app-common.css">
+</head>
+<body>
+<script>(function(){try{if(sessionStorage.getItem("maAuthed")!=="1"){location.replace("login.html");}}catch(e){}})();</script>
+<div class="layout">
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <span class="rail-brand"><img class="rail-wordmark" id="railBrand" src="" alt="The Millennium Alliance"></span>
+      <button class="rail-toggle" id="railToggle" aria-label="Expand navigation" onclick="toggleRail()"><i data-lucide="panel-left-open"></i></button>
+    </div>
+    <div class="rail-sep" role="separator"></div>
+    <img id="railLogo" src="" alt="" hidden>
+    <img id="railLogoFull" src="" alt="" hidden>
+    <button class="nav-btn" aria-label="Home" onclick="location.href='home.html'"><i data-lucide="house"></i><span class="nav-label">Home</span></button>
+    <button class="nav-btn active" aria-label="Ops Dashboard" onclick="location.href='ops-dashboard.html'"><i data-lucide="layout-dashboard"></i><span class="nav-label">Ops Dashboard</span></button>
+    <button class="nav-btn" aria-label="Registrations" onclick="location.href='registrations.html'"><i data-lucide="clipboard-check"></i><span class="nav-label">Registrations</span></button>
+    <button class="nav-btn" aria-label="Events List" onclick="location.href='index.html'"><i data-lucide="clipboard-list"></i><span class="nav-label">Events List</span></button>
+    <div class="spacer"></div>
+    <button class="nav-btn" aria-label="Admin Settings" onclick="location.href='admin-settings.html'"><i data-lucide="settings"></i><span class="nav-label">Admin Settings</span></button>
+  </aside>
+
+  <div class="content">
+    <header class="header">
+      <a class="hdr-brand" href="home.html" aria-label="The Millennium Alliance — Home"><img id="hdrLogo" src="" alt="The Millennium Alliance"></a>
+      <div class="hsearch" id="hsearch">
+        <i data-lucide="search" class="hs-ic"></i>
+        <input type="text" id="usearchInput" placeholder="Search events, delegates, sponsors…" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false">
+        <span class="hs-kbd">/</span>
+        <div class="hsearch-panel" id="usearchPanel"><div class="usearch-results" id="usearchResults"></div><div class="usearch-foot"><span class="k"><b>enter</b> open</span><span class="k"><b>↑ ↓</b> navigate</span><span class="k"><b>esc</b> close</span></div></div>
+      </div>
+      <div class="hdr-right">
+      <span class="sync"><i data-lucide="refresh-cw"></i> <span>Synced just now</span></span>
+      <button class="icon-btn" aria-label="Notifications"><span class="badge"></span><i data-lucide="bell"></i></button>
+      <div class="profile-wrap" id="profileWrap"><button class="profile" onclick="toggleProfile(event)" type="button"><span class="pfp">RS</span><span class="pname">Rebecca Shaw</span><i data-lucide="chevron-down" class="chev"></i></button><div class="profile-menu"><div class="pm-head"><span class="pfp">RS</span><div class="pm-id"><div class="pm-name">Rebecca Shaw</div><div class="pm-mail">rebecca.shaw@millenniumalliance.com</div></div></div><button class="pm-item" type="button" onclick="location.href='admin-settings.html'"><i data-lucide="settings"></i> Admin Settings</button><button class="pm-item danger" type="button" onclick="maLogout()"><i data-lucide="log-out"></i> Log out</button></div></div>
+      </div>
+    </header>
+
+    <main class="panel">
+      <div class="page-head">
+        <div>
+          <h1 id="pageTitle" style="display:inline-flex;align-items:center;gap:var(--space-3)"><span id="pageTitleText">Monday Report</span><span class="count-chip" id="pageCount" style="display:none">0</span></h1>
+          <div class="sub" id="pageSub">Monday Report - Week of Jun 23, 2026</div>
+        </div>
+      </div>
+
+      <div class="scroll-area">
+        <div class="seg" role="tablist" aria-label="Ops Dashboard sections" id="opsTabs">
+          <button type="button" class="active" role="tab" aria-selected="true" data-tab="monday"><i data-lucide="calendar-check"></i> Monday Report</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="wow"><i data-lucide="trending-up"></i> WoW Trends</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="risk"><i data-lucide="triangle-alert"></i> At-Risk Events</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="revenue"><i data-lucide="dollar-sign"></i> Sponsorship Revenue</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="delegates"><i data-lucide="users-round"></i> Delegate Stats</button>
+        </div>
+
+        <!-- Tab 1: Monday Report -->
+        <section class="tab-panel" id="panel-monday" role="tabpanel">
+          <div class="rpt-toolbar">
+            <div class="seg rpt-period" id="periodSeg" role="group" aria-label="Report period">
+              <button type="button" class="active" data-period="week">This week</button>
+              <button type="button" data-period="month">This month</button>
+              <button type="button" data-period="custom">Custom</button>
+            </div>
+            <div class="rpt-actions">
+              <button class="btn secondary" type="button" id="btnCopy"><i data-lucide="copy"></i> Copy text</button>
+              <button class="btn primary" type="button" id="btnPdf"><i data-lucide="download"></i> Download Report</button>
+            </div>
+          </div>
+          <div class="custom-range hidden" id="customRange" role="group" aria-label="Custom date range">
+            <div class="field">
+              <label id="crFromLabel">From</label>
+              <div class="dp" data-dp="from">
+                <button type="button" class="dp-trigger" id="crFromTrigger" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="crFromLabel"><i data-lucide="calendar"></i><span class="dp-val">May 24, 2026</span></button>
+                <input type="hidden" id="crFrom" value="2026-05-24">
+                <div class="dp-pop" id="crFromPop" role="dialog" aria-label="Choose From date"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label id="crToLabel">To</label>
+              <div class="dp" data-dp="to">
+                <button type="button" class="dp-trigger" id="crToTrigger" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="crToLabel"><i data-lucide="calendar"></i><span class="dp-val">Jun 23, 2026</span></button>
+                <input type="hidden" id="crTo" value="2026-06-23">
+                <div class="dp-pop" id="crToPop" role="dialog" aria-label="Choose To date"></div>
+              </div>
+            </div>
+            <button class="btn primary" type="button" id="crApply"><i data-lucide="check"></i> Apply</button>
+            <span class="cr-msg" id="crMsg"><i data-lucide="triangle-alert"></i> <span id="crMsgText"></span></span>
+          </div>
+          <div id="reportRoot"></div>
+        </section>
+
+        <!-- Tab 2: WoW Trends -->
+        <section class="tab-panel hidden" id="panel-wow" role="tabpanel">
+          <div class="rpt-toolbar wow-toolbar">
+            <div class="seg wow-win" id="wowWinSeg" role="group" aria-label="Trend window">
+              <button type="button" data-win="4">4 weeks</button>
+              <button type="button" class="active" data-win="8">8 weeks</button>
+              <button type="button" data-win="12">12 weeks</button>
+            </div>
+          </div>
+          <div class="wow-missing hidden" id="wowMissing"><i data-lucide="triangle-alert"></i> <span>WoW data unavailable for this cycle — deltas shown as “—” until the next weekly snapshot is captured.</span></div>
+          <div id="wowRoot"></div>
+        </section>
+
+        <!-- Tab 3: At-Risk Events -->
+        <section class="tab-panel hidden" id="panel-risk" role="tabpanel">
+          <div class="risk-toolbar">
+            <div class="seg" id="riskSort" role="group" aria-label="Sort events">
+              <button type="button" class="active" data-sort="severity">Severity</button>
+              <button type="button" data-sort="date">Soonest date</button>
+              <button type="button" data-sort="gap">Biggest gap</button>
+            </div>
+            <div class="risk-switch-group">
+                <label class="risk-switch"><input type="checkbox" id="riskOnly" checked><span class="track"></span> Show at-risk only</label>
+                <span class="tip-wrap">
+                  <span class="risk-info-btn" tabindex="0" role="img" aria-label="How risk is scored"><i data-lucide="info"></i></span>
+                  <span class="tip tip-wide risk-info-tip" role="tooltip">
+                    <span class="rn-title">How risk is scored</span>
+                    <span class="rn-rule"><b>Delegate shortfall</b> — delegates below target with ≤ 4 pitching weeks (red under 60% of target or ≤ 1 week).</span>
+                    <span class="rn-rule"><b>Silver cap</b> — per-event Silver cap 15; campaign Silver ≥ 15 breaches (red), ≥ 90% approaches (yellow).</span>
+                    <span class="rn-rule"><b>Delegate-to-vendor ratio</b> — target 3:1 ±0.5 (band 2.5–3.5); any track off-band flags (red if far off, &lt; 1.5 or &gt; 6).</span>
+                    <span class="rn-rule"><b>NAW proximity</b> — ≤ 3 weeks to NAW and delegates &lt; 70% of target (red if ≤ 1 week).</span>
+                    <span class="rn-rule"><b>Zero-vendor track</b> — a track with 0 vendors; red when the event is near (≤ 2 pitching weeks), else yellow.</span>
+                    <span class="rn-rule"><b>Dinners</b> — under contracted target (red under 70%), or over-registration by more than 10% (yellow).</span>
+                    <span class="rn-rule">Event severity is the highest severity among its triggered rules; green means no rules fired.</span>
+                  </span>
+                </span>
+              </div>
+            <div class="risk-legend">
+              <span class="rl"><span class="dot" style="background:var(--color-danger)"></span> Critical <span class="rl-n" id="legRed">0</span></span>
+              <span class="rl"><span class="dot" style="background:var(--color-warning)"></span> At-risk <span class="rl-n" id="legYellow">0</span></span>
+              <span class="rl"><span class="dot" style="background:var(--color-success)"></span> On-track <span class="rl-n" id="legGreen">0</span></span>
+            </div>
+          </div>
+          <div id="riskList" class="risk-list"></div>
+        </section>
+
+        <!-- Tab 4: Sponsorship Revenue -->
+        <section class="tab-panel hidden" id="panel-revenue" role="tabpanel">
+          <div class="empty">
+            <div class="ic"><i data-lucide="dollar-sign"></i></div>
+            <div style="font-weight:600">Sponsorship Revenue</div>
+            <div style="font-size:var(--text-label);color:var(--color-text-secondary)">This section is coming soon.</div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Delegate Stats -->
+        <section class="tab-panel hidden" id="panel-delegates" role="tabpanel">
+          <div class="rpt-toolbar dstat-toolbar">
+            <div class="seg" id="dsGran" role="group" aria-label="Granularity">
+              <button type="button" data-gran="week">This week</button>
+              <button type="button" data-gran="month">This month</button>
+              <button type="button" class="active" data-gran="quarter">This quarter</button>
+            </div>
+            <div class="ds-period" id="dsPeriod">
+              <button type="button" class="ds-period-trigger" id="dsPeriodTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <i data-lucide="calendar-range"></i>
+                <span class="ds-period-label" id="dsPeriodLabel">Q2 2026</span>
+                <span class="count-chip mini" id="dsPeriodCount">1</span>
+                <i data-lucide="chevron-down" class="ds-period-chev"></i>
+              </button>
+              <div class="ds-period-pop" id="dsPeriodPop" role="listbox" aria-label="Select periods"></div>
+            </div>
+            <div class="rpt-actions">
+              <button class="btn primary" type="button" id="dsDownload"><i data-lucide="download"></i> Download Report</button>
+            </div>
+          </div>
+          <div id="dstatRoot"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app-common.js"></script>
+<script>
+const MA_MARK="data:image/svg+xml;base64,"+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='#1B4DA0'/><g stroke='#fff' stroke-width='2.4' fill='none' stroke-linecap='round'><line x1='30' y1='28' x2='30' y2='72'/><line x1='30' y1='36' x2='72' y2='52'/><line x1='66' y1='30' x2='66' y2='60'/><path d='M30 50 q14 -10 36 2'/></g></svg>`);
+const MA_FULL="data:image/svg+xml;base64,"+btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 100'><circle cx='44' cy='50' r='40' fill='#1B4DA0'/><g stroke='#fff' stroke-width='2' fill='none' stroke-linecap='round'><line x1='28' y1='30' x2='28' y2='70'/><line x1='28' y1='37' x2='62' y2='51'/><line x1='57' y1='32' x2='57' y2='58'/><path d='M28 50 q12 -9 31 2'/></g><g fill='#1B4DA0' font-family='Poppins,Arial,sans-serif' font-weight='600'><text x='100' y='38' font-size='20' letter-spacing='2'>THE</text><text x='100' y='61' font-size='20' letter-spacing='1'>MILLENNIUM</text><text x='100' y='84' font-size='20' letter-spacing='1'>ALLIANCE</text></g></svg>`);
+document.getElementById('railLogo').src=MA_MARK;
+document.getElementById('railLogoFull').src=MA_FULL;
+function toggleRail(){ const rail=document.getElementById('rail'),btn=document.getElementById('railToggle'); const ex=rail.classList.toggle('is-expanded');
+  btn.setAttribute('aria-label',ex?'Collapse navigation':'Expand navigation');
+  btn.innerHTML='<i data-lucide="'+(ex?'panel-left-close':'panel-left-open')+'"></i>'; if(window.lucide)lucide.createIcons(); }
+function toggleProfile(ev){ if(ev) ev.stopPropagation(); var w=document.getElementById('profileWrap'); if(w) w.classList.toggle('open'); }
+function maLogout(){ try{ sessionStorage.removeItem('maAuthed'); }catch(e){} location.href='login.html'; }
+document.addEventListener('click',function(e){ var w=document.getElementById('profileWrap'); if(w&&w.classList.contains('open')&&!w.contains(e.target)) w.classList.remove('open'); });
+if(window.lucide) lucide.createIcons();
+</script>
+
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- ===== Ops Dashboard — Monday Report ===== -->
+<script>
+(function(){
+"use strict";
+var A=(window.MA&&MA.esc)?MA.esc:function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+
+/* ============================================================
+   REPORT — single source of truth (screen + export share this)
+   ============================================================ */
+var REPORT={
+  weekLabel:'Week of Jun 23, 2026',
+  pdfName:'Monday-Report-Jun-23-2026.pdf',
+  sheetUrl:'https://docs.google.com/spreadsheets/d/1MathnNvf-0h7Z3jhOGqK2dRh2UP6gMFU/edit?usp=sharing&ouid=101043929786985476477&rtpof=true&sd=true',
+
+  /* top-line KPIs by period. week = the real figures; month = plausible mock aggregates (~4x). */
+  kpi:{
+    week:{deals:224, us:180, eu:44, goldUS:43, goldEU:9},
+    month:{deals:896, us:720, eu:176, goldUS:172, goldEU:36}
+  },
+
+  /* region breakdown (This week detail) */
+  regions:{
+    us:{total:180, dinner:109, event:71, gold:43},
+    eu:{total:44,  event:33,  dinner:11, gold:9}
+  },
+
+  /* rep leaderboard — name -> value */
+  reps:[
+    {name:'Reilly Taft',value:14.5},{name:'Vanessa Minniti',value:7},{name:'Amanda Nicholson',value:5.5},
+    {name:'Brian Florkowski',value:5},{name:'Galib Fahim',value:5},{name:'Gabriella Liberti',value:5},
+    {name:'Lexy Hellman',value:5},{name:'Thomas Moran',value:5},{name:'Tommy Brennan',value:5},
+    {name:'Emma Roensch',value:4.5},{name:'Brady Miller',value:3},{name:'Garrett Litman',value:3},
+    {name:'Jack Preston',value:3},{name:'Jacob Salzberg',value:3},{name:'Joe Aniello',value:3},
+    {name:'Kevin Ko',value:3},{name:'Kyle Stephenson',value:3},{name:'Megan Rollyson',value:3},
+    {name:'Natasha Boysaw',value:3},{name:'Samantha Harker',value:3},{name:'Albert Nachmany',value:2},
+    {name:'Amanda Canter',value:2},{name:'Dylan DiSabatino',value:2},{name:'Kate Brosnihan',value:2},
+    {name:'Kim McChristal',value:2},{name:'Kiel Forlenza',value:2},{name:"Molly O'Neill",value:2},
+    {name:'Natalie Crawford',value:2},{name:'Peggy Stansbery',value:2},{name:'Quinten Fox',value:2},
+    {name:'Ria Jaisingh',value:2},{name:'Tara Murray',value:2},{name:'Tommy Ramazzotto',value:2},
+    {name:'Alex Conlon',value:1},{name:'Caroline Danaher',value:1},{name:'Dimitri Rjedkin',value:1},
+    {name:'Ella Driscol',value:1},{name:'Gent Gashi',value:1},{name:'Grace Fernquist',value:1},
+    {name:'Jake Giblin',value:1},{name:'Macy Goode',value:1},{name:'Nina Massucci',value:1},
+    {name:'Noah Tandy',value:1},{name:'Pete Adkins',value:1},{name:'Sami Diamond',value:1},
+    {name:'Will Flood',value:1},{name:'Zach Goldstein',value:1}
+  ],
+
+  /* override bonus by event — event -> count */
+  overrides:[
+    {event:'B2BCMO 7',count:1},{event:'Bill Dinner 2',count:10},{event:'Carahsoft ServiceNow Dinner 2',count:4},
+    {event:'Carahsoft ServiceNow Dinner 3',count:2},{event:'CFOHC 3',count:3},{event:'CFOPAY 2',count:3},
+    {event:'CISO 40',count:7},{event:'CISO 41',count:1},{event:'CISO 42',count:1},
+    {event:'Cleo Dinner 8',count:3},{event:'Cleo Dinner 9',count:1},{event:'CLO 1',count:2},
+    {event:'CMO 36',count:5},{event:'CRO 5',count:3},{event:'DATA 23',count:1},
+    {event:'DCOM 2',count:4},{event:'DCOM 3',count:3},{event:'DET 36',count:1},
+    {event:'ENT AI 13',count:2},{event:'Everpure Dinner 1',count:4},{event:'HCT 35',count:8},
+    {event:'HCT 37',count:1},{event:'Healthcare AI 13',count:1},{event:'HR 17',count:4},
+    {event:'HR 18',count:2},{event:'Klaviyo Dinner 1',count:5},{event:'Magical Dinner 1',count:1},
+    {event:'Mistral AI Dinner 3',count:2},{event:'Nutanix Dinner 7',count:2},{event:'Omnifold Dinner 1',count:1},
+    {event:'PAY 31',count:4},{event:'PROC 3',count:4},{event:'Profound Dinner 1',count:5},
+    {event:'PSO 2',count:2},{event:'RI 9',count:1},{event:'SC 10',count:6},
+    {event:'Uptempo Dinner 2',count:3},{event:'Veeam Dinner 39',count:3},{event:'Veeam Dinner 40',count:11},
+    {event:'Veracode Dinner 1',count:4},{event:'Wellhub Dinner 8',count:2},{event:'Windward Dinner 1',count:1},
+    {event:'Wolters Kluwer Dinner 10',count:8}
+  ],
+
+  /* dinners this week */
+  dinners:{
+    us:[
+      {name:'Bill Dinner 2',date:'June 23rd',city:'NYC',delegates:19,pitching:'1 day'},
+      {name:'Veracode Dinner 1',date:'June 23rd',city:'NYC',delegates:14,pitching:'1 day'},
+      {name:'Carahsoft_ServiceNow_Dinner_2',date:'June 23rd',city:'Dallas',delegates:8,pitching:'1 day'},
+      {name:'Cleo Dinner 8',date:'June 23rd',city:'LA',delegates:9,pitching:'1 day'},
+      {name:'Veeam Dinner 39',date:'June 24th',city:'Charlotte',delegates:20,pitching:'2 days'},
+      {name:'Everpure Dinner 1',date:'June 24th',city:'NYC',delegates:10,pitching:'2 days'},
+      {name:'Wolters Kluwer Dinner 10',date:'June 24th',city:'Minneapolis',delegates:15,pitching:'2 days'},
+      {name:'Veeam Dinner 40',date:'June 25th',city:'Toronto',delegates:17,pitching:'3 days'}
+    ],
+    eu:[
+      {name:'Profound_Dinner_EU 1',date:'24 June',city:'London',delegates:16,pitching:'2 days'},
+      {name:'Sahaj_Dinner_EU 3',date:'24 June',city:'London',delegates:15,pitching:'2 days'},
+      {name:'Profound_Dinner_EU 2',date:'6 July',city:'Paris',delegates:7,pitching:'2.5'}
+    ]
+  },
+
+  /* events pipeline
+     track: {code, delegates, grades:{Diamond,Platinum,Gold,Silver}|null, ungraded, rebooks, vendors, healthPlans, localDelegates, total}
+     group: {title, dates, headline, naw, weeksToNAW, pitchingWeeks, tracks:[]} */
+  events:{
+    us:[
+      {title:'DET35, DATA23, INF3, ENTAI12', dates:'June 23/24th', headline:'97 Delegates', naw:'Around June 8th', weeksToNAW:'0', pitchingWeeks:'0', tracks:[
+        {code:'DET35',   delegates:49, grades:{Diamond:1,Platinum:4,Gold:30,Silver:12}, ungraded:'4 ungraded', rebooks:'—', vendors:24},
+        {code:'DATA23',  delegates:11, grades:{Diamond:1,Platinum:1,Gold:5,Silver:2},   ungraded:'1 ungraded', rebooks:'—', vendors:4},
+        {code:'INF3',    delegates:13, grades:{Diamond:0,Platinum:0,Gold:5,Silver:7},   ungraded:'1 ungraded', rebooks:2, vendors:3},
+        {code:'ENTAI12', delegates:24, grades:{Diamond:0,Platinum:2,Gold:8,Silver:14},  ungraded:'3 ungraded', rebooks:3, vendors:13}
+      ]},
+      {title:'CFO4, COO1', dates:'June 24-25', headline:'Clean Delegates 69', naw:'June 9', weeksToNAW:'0', pitchingWeeks:'0', tracks:[
+        {code:'CFO4', delegates:54, grades:{Diamond:0,Platinum:5,Gold:31,Silver:17}, vendors:20},
+        {code:'COO1', delegates:15, grades:{Diamond:0,Platinum:0,Gold:11,Silver:3},  vendors:2}
+      ]},
+      {title:'PAY31', dates:'August 4-5', headline:'26 Delegates', naw:'July 21', weeksToNAW:'', pitchingWeeks:'4 weeks', tracks:[
+        {code:'PAY31', delegates:26, grades:{Diamond:2,Platinum:0,Gold:13,Silver:11}, rebooks:6, healthPlans:23, vendors:11}
+      ]},
+      {title:'HCT35/PSO2/HealthcareAI13/Pay31', dates:'August 4th-5th', headline:'80 Total Clean Delegates', naw:'July 20th', weeksToNAW:'4', pitchingWeeks:'5', tracks:[
+        {code:'HCT35',          delegates:42, grades:{Diamond:0,Platinum:8,Gold:19,Silver:15}, rebooks:4, vendors:19},
+        {code:'PSO2',           delegates:7,  grades:{Diamond:0,Platinum:0,Gold:0,Silver:7},   rebooks:0, vendors:1},
+        {code:'HealthcareAI13', delegates:5,  grades:{Diamond:2,Platinum:1,Gold:1,Silver:1},   rebooks:0, vendors:1}
+      ]},
+      {title:'CMO36', dates:'August 5-6th', headline:'50 Delegates', naw:'July 22nd', weeksToNAW:'5 Weeks', pitchingWeeks:'7 Weeks', tracks:[
+        {code:'BA03',   delegates:11, grades:{Diamond:0,Platinum:0,Gold:4,Silver:3}, vendors:2},
+        {code:'CMO36',  delegates:31, grades:{Diamond:0,Platinum:0,Gold:15,Silver:6}, vendors:23},
+        {code:'CMOB2B', delegates:8,  grades:{Diamond:0,Platinum:0,Gold:5,Silver:3}}
+      ]},
+      {title:'CFOHC3 & CFOPAY2', dates:'August 11-12', headline:'56 Booked Delegates', naw:'July 28th', weeksToNAW:'5', pitchingWeeks:'7', tracks:[
+        {code:'CFOHC3',  delegates:35, grades:{Diamond:0,Platinum:5,Gold:16,Silver:12}, vendors:33},
+        {code:'CFOPAY2', delegates:21, grades:{Diamond:0,Platinum:2,Gold:8,Silver:9},   vendors:15}
+      ]},
+      {title:'CISO40', dates:'Aug 11 & 12', headline:'111 Delegates', naw:'July 20', weeksToNAW:'4', pitchingWeeks:'', tracks:[
+        {code:'CISO40', delegates:111, grades:{Diamond:1,Platinum:10,Gold:74,Silver:26}, vendors:47, localDelegates:8}
+      ]},
+      {title:'HR17, BL17, TA11, HRAI12', dates:'August 18-19', headline:'57 Delegates', naw:'August 4th', weeksToNAW:'6', pitchingWeeks:'9', tracks:[
+        {code:'HR17', delegates:32, grades:{Diamond:0,Platinum:3,Gold:12,Silver:12}, ungraded:'5 not graded yet', vendors:17, rebooks:7},
+        {code:'BL17', delegates:17, grades:{Diamond:0,Platinum:1,Gold:4,Silver:11},  vendors:9, rebooks:2},
+        {code:'TA11', delegates:8,  grades:{Diamond:0,Platinum:1,Gold:3,Silver:2},   ungraded:'2 not graded yet', vendors:1, rebooks:4}
+      ]},
+      {title:'CRO5', dates:'August 18th-19th', headline:'44 Delegates Booked', naw:'6 weeks', weeksToNAW:'', pitchingWeeks:'8 weeks', tracks:[
+        {code:'CRO5',   delegates:34, grades:{Diamond:0,Platinum:1,Gold:13,Silver:20}, vendors:16, localDelegates:0},
+        {code:'Revops', delegates:10, grades:{Diamond:0,Platinum:0,Gold:2,Silver:8},   vendors:0, total:10}
+      ]},
+      {title:'DET36, DATA24, INF4, ENTAI13', dates:'August 25/26th', headline:'25 Delegates', naw:'Around August 8th', weeksToNAW:'6', pitchingWeeks:'8', tracks:[
+        {code:'DET36',   delegates:16, grades:{Diamond:0,Platinum:0,Gold:11,Silver:3}, ungraded:'1 ungraded', rebooks:3, vendors:14},
+        {code:'DATA24',  delegates:3,  grades:{Diamond:1,Platinum:0,Gold:0,Silver:2},  vendors:5},
+        {code:'INF4',    delegates:2,  grades:{Diamond:0,Platinum:0,Gold:0,Silver:2},  rebooks:0, vendors:2},
+        {code:'ENTAI13', delegates:4,  grades:{Diamond:0,Platinum:0,Gold:1,Silver:2},  ungraded:'1 ungraded', rebooks:2, vendors:9}
+      ]},
+      {title:'RI9 & DCOM3', dates:'August 25 & 26', headline:'39 Booked Delegates', naw:'August 11th', weeksToNAW:'7', pitchingWeeks:'9', tracks:[
+        {code:'DCOM3', delegates:20, grades:{Diamond:0,Platinum:2,Gold:2,Silver:12}, ungraded:'1 ungraded', vendors:12},
+        {code:'RI9',   delegates:19, grades:{Diamond:0,Platinum:0,Gold:6,Silver:10}, ungraded:'1 ungraded', vendors:8}
+      ]},
+      {title:'SC10/IA4/PROC3', dates:'September 2-3', headline:'43 Clean Delegates', naw:'August 19th', weeksToNAW:'8 weeks', pitchingWeeks:'', tracks:[
+        {code:'SC10',  delegates:24, grades:{Diamond:3,Platinum:1,Gold:12,Silver:8}},
+        {code:'PROC3', delegates:15, grades:{Diamond:2,Platinum:0,Gold:11,Silver:2}},
+        {code:'IA4',   delegates:3,  grades:{Diamond:0,Platinum:0,Gold:2,Silver:1}}
+      ]},
+      {title:'GRC1 & CLO1', dates:'September 23–24', headline:'57 Delegates', naw:'Around September 7th', weeksToNAW:'12', pitchingWeeks:'14', tracks:[
+        {code:'GRC1', delegates:33, grades:{Diamond:2,Platinum:1,Gold:18,Silver:12}, vendors:9},
+        {code:'CLO1', delegates:24, grades:{Diamond:0,Platinum:0,Gold:14,Silver:10}, vendors:13}
+      ]},
+      {title:'CISO41', dates:'October 7 & 8', headline:'25 Delegates', naw:'September 15', weeksToNAW:'12', pitchingWeeks:'', tracks:[
+        {code:'CISO41', delegates:25, grades:{Diamond:1,Platinum:3,Gold:12,Silver:9}, vendors:28, localDelegates:0}
+      ]},
+      {title:'CISO42', dates:'December 1 & 2', headline:'15 Delegates', naw:'November 11', weeksToNAW:'20', pitchingWeeks:'', tracks:[
+        {code:'CISO42', delegates:15, grades:{Diamond:0,Platinum:1,Gold:9,Silver:5}, vendors:22, localDelegates:0}
+      ]},
+      {title:'PAY32', dates:'December 8-9', headline:'3 Delegates', naw:'November 24', weeksToNAW:'', pitchingWeeks:'22 weeks', tracks:[
+        {code:'PAY32', delegates:3, grades:{Diamond:1,Platinum:0,Gold:0,Silver:2}, rebooks:0, healthPlans:3, vendors:3}
+      ]}
+    ],
+    eu:[
+      {title:'HREU1, TAEU1, HREUAI1', dates:'9-10 Sept.', headline:'30 Booked Delegates', naw:'24th August', weeksToNAW:'10 weeks', pitchingWeeks:'12', tracks:[
+        {code:'HREU1',   delegates:30, grades:{Diamond:0,Platinum:1,Gold:13,Silver:12}, vendors:5},
+        {code:'TAEU1',   delegates:0,  grades:null, vendors:'—'},
+        {code:'HREUAI1', delegates:0,  grades:null, vendors:1}
+      ]},
+      {title:'CMOEU5, B2BCMOEU4, CMOEUAI5', dates:'29-30 Sept.', headline:'54 Booked Delegates', naw:'15th September', weeksToNAW:'13 weeks', pitchingWeeks:'15', tracks:[
+        {code:'CMOEU5',    delegates:51, grades:{Diamond:0,Platinum:1,Gold:21,Silver:21}, vendors:10},
+        {code:'B2BCMOEU4', delegates:3,  grades:{Diamond:0,Platinum:1,Gold:2,Silver:0},   vendors:'—'},
+        {code:'CMOEUAI5',  delegates:0,  grades:null, vendors:'—'}
+      ]},
+      {title:'CFOEU1', dates:'14-15 Oct.', headline:'40 Booked Delegates', naw:'28th September', weeksToNAW:'15 weeks', pitchingWeeks:'17', tracks:[
+        {code:'CFOEU1', delegates:40, grades:{Diamond:1,Platinum:1,Gold:27,Silver:7}, vendors:6}
+      ]},
+      {title:'DETEU4, DATAEU3, INFEU3, DETEUAI4', dates:'3-4 Nov.', headline:'19 Booked Delegates', naw:'20th October', weeksToNAW:'18 weeks', pitchingWeeks:'20', tracks:[
+        {code:'DETEU4',   delegates:16, grades:{Diamond:1,Platinum:1,Gold:4,Silver:3}, vendors:7},
+        {code:'DATAEU3',  delegates:3,  grades:{Diamond:0,Platinum:0,Gold:1,Silver:0}, vendors:'—'},
+        {code:'INFEU3',   delegates:0,  grades:null, vendors:0},
+        {code:'DETEUAI4', delegates:0,  grades:null, vendors:2}
+      ]},
+      {title:'CISOEU5, CISOEUAI5', dates:'3-4 Nov.', headline:'39 Booked Delegates', naw:'20th October', weeksToNAW:'18 weeks', pitchingWeeks:'20', tracks:[
+        {code:'CISOEU5',   delegates:39, grades:{Diamond:1,Platinum:1,Gold:23,Silver:6}, vendors:7},
+        {code:'CISOEUAI5', delegates:0,  grades:null, vendors:0}
+      ]},
+      {title:'SCEU5, PROCEU2, IAEU3', dates:'3-4 Nov', headline:'18 Booked Delegates', naw:'20th October', weeksToNAW:'18 weeks', pitchingWeeks:'20', tracks:[
+        {code:'SCEU5',   delegates:12, grades:{Diamond:1,Platinum:0,Gold:10,Silver:1}, vendors:6},
+        {code:'PROCEU2', delegates:3,  grades:{Diamond:0,Platinum:0,Gold:2,Silver:1},  vendors:1},
+        {code:'IAEU3',   delegates:3,  grades:{Diamond:0,Platinum:0,Gold:2,Silver:1},  vendors:0}
+      ]}
+    ]
+  }
+};
+
+/* ============================================================
+   Tab switching (in-page, no reload)
+   ============================================================ */
+var TAB_NAME={monday:'Monday Report',wow:'WoW Trends',risk:'At-Risk Events',revenue:'Sponsorship Revenue',delegates:'Delegate Stats'};
+var TAB_SUB={
+  monday:'',
+  wow:'Week-over-week trends — Week of Jun 23, 2026 vs prior week',
+  risk:'At-risk events — '+REPORT.weekLabel,
+  revenue:'Sponsorship revenue tracking — coming soon.',
+  delegates:'Rep performance — Q2 2026'
+};
+var currentTab='monday';
+var currentPeriodLabel='Week of Jun 23, 2026';
+function updateSubHeading(){
+  var s=$('#pageSub'); if(!s) return;
+  if(currentTab==='monday') s.textContent='Monday Report - '+currentPeriodLabel;
+  else s.textContent=TAB_SUB[currentTab]||'';
+}
+function switchTab(tab){
+  currentTab=tab;
+  $$('#opsTabs button').forEach(function(b){
+    var on=b.getAttribute('data-tab')===tab;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-selected',on?'true':'false');
+  });
+  ['monday','wow','risk','revenue','delegates'].forEach(function(t){
+    var p=$('#panel-'+t); if(p) p.classList.toggle('hidden',t!==tab);
+  });
+  var h=$('#pageTitleText'); if(h) h.textContent=TAB_NAME[tab];
+  var pc=$('#pageCount');
+  if(pc){ if(tab==='risk' && typeof RISK!=='undefined'){ pc.textContent=RISK.length; pc.style.display=''; } else { pc.style.display='none'; } }
+  updateSubHeading();
+  if(window.lucide) lucide.createIcons();
+}
+$$('#opsTabs button').forEach(function(b){
+  b.addEventListener('click',function(){ switchTab(b.getAttribute('data-tab')); });
+});
+
+/* ============================================================
+   Rendering helpers
+   ============================================================ */
+var GRADE_COLORS=[['Diamond','--color-primary'],['Platinum','--color-info'],['Gold','--color-warning'],['Silver','--color-text-muted']];
+function gradeSplit(g,ungraded){
+  if(!g){
+    var t='<div class="gsplit"><span class="gcell mut">No grades yet</span></div>';
+    return t;
+  }
+  var cells=GRADE_COLORS.map(function(it){
+    var v=g[it[0]]||0;
+    return '<span class="gcell"><span class="d" style="background:var('+it[1]+')"></span><b>'+v+'</b> '+it[0]+'</span>';
+  });
+  if(ungraded) cells.push('<span class="gcell mut">'+A(ungraded)+'</span>');
+  return '<div class="gsplit">'+cells.join('')+'</div>';
+}
+function trackSub(t){
+  var bits=[];
+  if(t.rebooks!==undefined && t.rebooks!=='') bits.push('Rebooks <b>'+A(t.rebooks)+'</b>');
+  if(t.vendors!==undefined && t.vendors!=='') bits.push('Vendors <b>'+A(t.vendors)+'</b>');
+  if(t.healthPlans!==undefined) bits.push('Health Plans <b>'+A(t.healthPlans)+'</b>');
+  if(t.localDelegates!==undefined) bits.push('Local Delegates <b>'+A(t.localDelegates)+'</b>');
+  if(t.total!==undefined) bits.push('Total <b>'+A(t.total)+'</b>');
+  return bits.length?'<div class="etrk-sub">'+bits.join('')+'</div>':'';
+}
+function trackHTML(t){
+  return '<div class="etrk"><div class="etrk-top"><span class="etrk-code">'+A(t.code)+'</span>'
+    +'<span class="etrk-n">'+A(t.delegates)+'<small>del</small></span></div>'
+    +gradeSplit(t.grades,t.ungraded)+trackSub(t)+'</div>';
+}
+function groupMeta(g){
+  var tiles=[];
+  if(g.naw) tiles.push('<span class="mtile">NAW <b>'+A(g.naw)+'</b></span>');
+  if(g.weeksToNAW!=='' && g.weeksToNAW!=null) tiles.push('<span class="mtile">Weeks until NAW <b>'+A(g.weeksToNAW)+'</b></span>');
+  if(g.pitchingWeeks!=='' && g.pitchingWeeks!=null) tiles.push('<span class="mtile">Pitching Weeks <b>'+A(g.pitchingWeeks)+'</b></span>');
+  return tiles.length?'<div class="eg-meta">'+tiles.join('')+'</div>':'';
+}
+function groupHTML(g,gid,open){
+  var body='<div class="egroup-body" id="'+gid+'-b">'+g.tracks.map(trackHTML).join('')+groupMeta(g)+'</div>';
+  return '<div class="egroup'+(open?' open':'')+'" id="'+gid+'">'
+    +'<button type="button" class="egroup-head" aria-expanded="'+(open?'true':'false')+'" data-grp="'+gid+'">'
+      +'<span class="eg-id"><span class="eg-title">'+A(g.title)+'</span><span class="eg-dates">'+A(g.dates)+'</span></span>'
+      +'<span class="eg-n">'+A(g.headline)+'</span>'
+      +'<i data-lucide="chevron-down" class="eg-caret"></i>'
+    +'</button>'+body+'</div>';
+}
+
+function renderKPIs(period,customK){
+  var root=$('#kpiHost'); if(!root) return;
+  var k, dealsSub;
+  if(period==='custom'){
+    if(!customK){
+      root.innerHTML='<div class="custom-note"><i data-lucide="info"></i> Custom range — pick a From and To date above, then choose Apply to compute KPIs for that period.</div>';
+      if(window.lucide) lucide.createIcons();
+      return;
+    }
+    k=customK;
+    dealsSub='Range est. ('+customK.weeks+' wk)';
+  } else {
+    k=REPORT.kpi[period]||REPORT.kpi.week;
+    dealsSub=period==='month'?'Monthly aggregate (est.)':'This week';
+  }
+  root.innerHTML='<div class="kpi-row">'
+    +'<div class="kpi"><div class="k">Total Deals</div><div class="v">'+k.deals+'</div><div class="s">'+dealsSub+'</div></div>'
+    +'<div class="kpi"><div class="k">US Total</div><div class="v">'+k.us+'</div><div class="s">United States</div></div>'
+    +'<div class="kpi"><div class="k">EU Total</div><div class="v">'+k.eu+'</div><div class="s">Europe</div></div>'
+    +'<div class="kpi"><div class="k">Gold &amp; Above</div><div class="v">'+(k.goldUS+k.goldEU)+'</div><div class="s">US '+k.goldUS+' · EU '+k.goldEU+'</div></div>'
+    +'</div>';
+  if(window.lucide) lucide.createIcons();
+}
+
+function renderReport(){
+  var r=REPORT, html='';
+
+  /* 1. Executive summary */
+  html+='<div class="card"><div class="card-h"><h2><i data-lucide="gauge"></i> Executive Summary <span class="count-chip">'+r.kpi.week.deals+'</span></h2></div>'
+    +'<div id="kpiHost"></div>'
+    +'<div class="regions">'
+      +'<div class="region"><h4><i data-lucide="flag"></i> United States</h4><div class="rstats">'
+        +'<div class="rstat"><b>'+r.regions.us.total+'</b><span>Total</span></div>'
+        +'<div class="rstat"><b>'+r.regions.us.dinner+'</b><span>Dinner</span></div>'
+        +'<div class="rstat"><b>'+r.regions.us.event+'</b><span>Event</span></div>'
+        +'<div class="rstat"><b>'+r.regions.us.gold+'</b><span>Gold &amp; Above</span></div>'
+      +'</div></div>'
+      +'<div class="region"><h4><i data-lucide="globe"></i> Europe</h4><div class="rstats">'
+        +'<div class="rstat"><b>'+r.regions.eu.total+'</b><span>Total</span></div>'
+        +'<div class="rstat"><b>'+r.regions.eu.event+'</b><span>Event</span></div>'
+        +'<div class="rstat"><b>'+r.regions.eu.dinner+'</b><span>Dinner</span></div>'
+        +'<div class="rstat"><b>'+r.regions.eu.gold+'</b><span>Gold &amp; Above</span></div>'
+      +'</div></div>'
+    +'</div></div>';
+
+  /* 2. Rep leaderboard (side by side with override bonus) */
+  var reps=r.reps, repN=reps.length;
+  var repRows=reps.map(function(rp,i){
+    var xtra=i>=10?' xtra hidden':'';
+    return '<tr class="'+(xtra.trim())+'">'
+      +'<td class="rank">'+(i+1)+'</td>'
+      +'<td><div class="rrep"><span class="av" style="background:'+MA.avColor(rp.name)+'">'+MA.initials(rp.name)+'</span>'+A(rp.name)+'</div></td>'
+      +'<td class="num">'+rp.value+'</td></tr>';
+  }).join('');
+  var repCard='<div class="card"><div class="card-h"><h2><i data-lucide="trophy"></i> Rep Leaderboard <span class="count-chip">'+repN+'</span></h2>'
+    +'<span class="sp">'
+    +'<a class="linkbtn" href="'+A(r.sheetUrl)+'" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Open sheet</a></span></div>'
+    +'<div class="table-wrap"><table><thead><tr><th style="width:52px">#</th><th>Rep</th><th class="num">Value</th></tr></thead>'
+    +'<tbody id="repBody">'+repRows+'</tbody></table></div>'
+    +'<button type="button" class="viewall" data-vt="rep">View all ('+repN+')</button></div>';
+
+  /* 3. Override bonus by event (side by side with rep leaderboard) */
+  var ovs=r.overrides, ovN=ovs.length;
+  var ovRows=ovs.map(function(o,i){
+    var xtra=i>=12?' xtra hidden':'';
+    return '<tr class="'+(xtra.trim())+'"><td>'+A(o.event)+'</td><td class="num">'+o.count+'</td></tr>';
+  }).join('');
+  var ovCard='<div class="card"><div class="card-h"><h2><i data-lucide="award"></i> Override Bonus by Event <span class="count-chip">'+ovN+'</span></h2></div>'
+    +'<div class="table-wrap"><table><thead><tr><th>Event</th><th class="num">Overrides</th></tr></thead>'
+    +'<tbody id="ovBody">'+ovRows+'</tbody></table></div>'
+    +'<button type="button" class="viewall" data-vt="ov">View all ('+ovN+')</button></div>';
+
+  html+='<div class="two-col">'+repCard+ovCard+'</div>';
+
+  /* 4. Dinners this week */
+  function dinnerCard(d){
+    return '<div class="dcard"><div class="dnm">'+A(d.name)+'</div><div class="drow">'
+      +'<span class="di"><i data-lucide="calendar"></i>'+A(d.date)+'</span>'
+      +'<span class="di"><i data-lucide="map-pin"></i>'+A(d.city)+'</span>'
+      +'<span class="di"><i data-lucide="users"></i><b>'+A(d.delegates)+'</b> delegates</span>'
+      +'<span class="di"><i data-lucide="clock"></i>Pitching <b>'+A(d.pitching)+'</b></span>'
+    +'</div></div>';
+  }
+  html+='<div class="card"><div class="card-h"><h2><i data-lucide="utensils"></i> Dinners This Week <span class="count-chip">'+(r.dinners.us.length+r.dinners.eu.length)+'</span></h2></div>'
+    +'<div class="subhead"><i data-lucide="flag"></i> US Dinners <span class="count-chip mini">'+r.dinners.us.length+'</span></div>'
+    +'<div class="dgrid">'+r.dinners.us.map(dinnerCard).join('')+'</div>'
+    +'<div class="subhead"><i data-lucide="globe"></i> EU Dinners <span class="count-chip mini">'+r.dinners.eu.length+'</span></div>'
+    +'<div class="dgrid">'+r.dinners.eu.map(dinnerCard).join('')+'</div></div>';
+
+  /* 5. Events pipeline */
+  var usGroups=r.events.us.map(function(g,i){return groupHTML(g,'us-'+i,i===0);}).join('');
+  var euGroups=r.events.eu.map(function(g,i){return groupHTML(g,'eu-'+i,i===0);}).join('');
+  html+='<div class="card"><div class="card-h"><h2><i data-lucide="calendar-range"></i> Events Pipeline <span class="count-chip">'+(r.events.us.length+r.events.eu.length)+'</span></h2></div>'
+    +'<div class="subhead"><i data-lucide="flag"></i> US Events <span class="count-chip mini">'+r.events.us.length+'</span></div>'+usGroups
+    +'<div class="subhead"><i data-lucide="globe"></i> Europe Events <span class="count-chip mini">'+r.events.eu.length+'</span></div>'+euGroups+'</div>';
+
+  $('#reportRoot').innerHTML=html;
+
+  renderKPIs('week');
+
+  /* wire view-all */
+  $$('#reportRoot .viewall').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var vt=btn.getAttribute('data-vt');
+      var bodyId=vt==='rep'?'#repBody':'#ovBody';
+      var rows=$$(bodyId+' tr.xtra');
+      var collapsed=rows.length && rows[0].classList.contains('hidden');
+      rows.forEach(function(tr){ tr.classList.toggle('hidden',!collapsed); });
+      var total=vt==='rep'?REPORT.reps.length:REPORT.overrides.length;
+      btn.textContent=collapsed?'Show less':'View all ('+total+')';
+    });
+  });
+
+  /* wire expandable event groups */
+  $$('#reportRoot .egroup-head').forEach(function(h){
+    h.addEventListener('click',function(){
+      var g=document.getElementById(h.getAttribute('data-grp'));
+      var open=g.classList.toggle('open');
+      h.setAttribute('aria-expanded',open?'true':'false');
+    });
+  });
+
+  if(window.lucide) lucide.createIcons();
+}
+
+/* ============================================================
+   Period switcher (updates KPI tiles only)
+   ============================================================ */
+var WEEK_LABEL=REPORT.weekLabel;            /* "Week of Jun 23, 2026" */
+var MONTH_LABEL='This month';
+var MONTHS_ABBR=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function setPeriodLabel(txt){ currentPeriodLabel=txt; updateSubHeading(); }
+function parseDateInput(v){ if(!v) return null; var p=v.split('-'); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d.getTime())?null:d; }
+function fmtRange(a,b){
+  var s=MONTHS_ABBR[a.getMonth()]+' '+a.getDate();
+  if(a.getFullYear()!==b.getFullYear()) s+=', '+a.getFullYear();
+  return s+' – '+MONTHS_ABBR[b.getMonth()]+' '+b.getDate()+', '+b.getFullYear();
+}
+function computeCustomKPI(a,b){
+  var days=Math.round((b-a)/86400000)+1;    /* inclusive */
+  var weeks=Math.max(1,Math.round(days/7));
+  var w=REPORT.kpi.week;
+  return {deals:w.deals*weeks, us:w.us*weeks, eu:w.eu*weeks, goldUS:w.goldUS*weeks, goldEU:w.goldEU*weeks, weeks:weeks};
+}
+function showCustomMsg(msg){
+  var box=$('#crMsg'), t=$('#crMsgText');
+  if(!box) return;
+  if(msg){ if(t) t.textContent=msg; box.classList.add('show'); }
+  else box.classList.remove('show');
+}
+function applyCustom(){
+  var a=parseDateInput($('#crFrom')?$('#crFrom').value:''), b=parseDateInput($('#crTo')?$('#crTo').value:'');
+  if(!a||!b){ showCustomMsg('Select both From and To dates.'); return; }
+  if(a>b){ showCustomMsg('From date must be on or before the To date.'); return; }
+  showCustomMsg('');
+  renderKPIs('custom',computeCustomKPI(a,b));
+  setPeriodLabel(fmtRange(a,b));
+}
+
+$$('#periodSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    $$('#periodSeg button').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    var period=b.getAttribute('data-period'), cr=$('#customRange');
+    if(period==='custom'){
+      if(cr) cr.classList.remove('hidden');
+      applyCustom();                          /* apply the sensible default range immediately */
+    } else {
+      if(cr) cr.classList.add('hidden');
+      showCustomMsg('');
+      renderKPIs(period);
+      setPeriodLabel(period==='month'?MONTH_LABEL:WEEK_LABEL);
+    }
+  });
+});
+var crApplyBtn=$('#crApply'); if(crApplyBtn) crApplyBtn.addEventListener('click',applyCustom);
+
+/* ============================================================
+   Custom DS date-picker — themed popover replacing native
+   <input type=date>. Each picker keeps its hidden #crFrom/#crTo
+   input in sync (yyyy-mm-dd) so applyCustom() reads it unchanged.
+   ============================================================ */
+var DP_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DP_WD=['Su','Mo','Tu','We','Th','Fr','Sa'];
+var openPicker=null;
+function pad2(n){ return n<10?'0'+n:''+n; }
+function toISO(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function fmtTrigger(d){ return MONTHS_ABBR[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); }
+
+function makePicker(rootSel){
+  var root=$(rootSel); if(!root) return null;
+  var trigger=$('.dp-trigger',root), valEl=$('.dp-val',root),
+      input=$('input[type=hidden]',root), pop=$('.dp-pop',root);
+  if(!trigger||!valEl||!input||!pop) return null;
+  var sel=parseDateInput(input.value)||new Date();
+  var view={y:sel.getFullYear(), m:sel.getMonth()};
+  var api={};
+
+  function syncTrigger(){ valEl.textContent=fmtTrigger(sel); input.value=toISO(sel); }
+  function render(){
+    var first=new Date(view.y,view.m,1), startDow=first.getDay();
+    var today=new Date(); today.setHours(0,0,0,0);
+    var prevDays=new Date(view.y,view.m,0).getDate();
+    var totalDays=new Date(view.y,view.m+1,0).getDate();
+    var cells='';
+    for(var i=startDow-1;i>=0;i--){
+      var pd=prevDays-i;
+      cells+='<button type="button" class="dp-day oth" data-d="'+pd+'" data-off="-1" tabindex="-1">'+pd+'</button>';
+    }
+    for(var d=1;d<=totalDays;d++){
+      var cur=new Date(view.y,view.m,d), cls='dp-day';
+      if(cur.getTime()===today.getTime()) cls+=' today';
+      if(cur.getFullYear()===sel.getFullYear()&&cur.getMonth()===sel.getMonth()&&cur.getDate()===sel.getDate()) cls+=' sel';
+      cells+='<button type="button" class="'+cls+'" data-d="'+d+'" data-off="0">'+d+'</button>';
+    }
+    var used=startDow+totalDays, trail=(7-(used%7))%7;
+    for(var n=1;n<=trail;n++){
+      cells+='<button type="button" class="dp-day oth" data-d="'+n+'" data-off="1" tabindex="-1">'+n+'</button>';
+    }
+    pop.innerHTML=''
+      +'<div class="dp-head">'
+        +'<button type="button" class="dp-nav" data-nav="-1" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>'
+        +'<span class="dp-title">'+DP_MONTHS[view.m]+' '+view.y+'</span>'
+        +'<button type="button" class="dp-nav" data-nav="1" aria-label="Next month"><i data-lucide="chevron-right"></i></button>'
+      +'</div>'
+      +'<div class="dp-grid">'+DP_WD.map(function(w){return '<span class="dp-wd">'+w+'</span>';}).join('')+cells+'</div>';
+    if(window.lucide) lucide.createIcons();
+  }
+  function open(){
+    if(openPicker&&openPicker!==api) openPicker.close();
+    view.y=sel.getFullYear(); view.m=sel.getMonth();
+    render();
+    root.classList.add('open');
+    trigger.setAttribute('aria-expanded','true');
+    openPicker=api;
+  }
+  function close(){
+    root.classList.remove('open');
+    trigger.setAttribute('aria-expanded','false');
+    if(openPicker===api) openPicker=null;
+  }
+  function toggle(){ root.classList.contains('open')?close():open(); }
+
+  trigger.addEventListener('click',function(e){ e.stopPropagation(); toggle(); });
+  pop.addEventListener('click',function(e){
+    e.stopPropagation();
+    var nav=e.target.closest?e.target.closest('.dp-nav'):null;
+    if(nav){
+      var dir=+nav.getAttribute('data-nav'); view.m+=dir;
+      if(view.m<0){ view.m=11; view.y--; } else if(view.m>11){ view.m=0; view.y++; }
+      render(); return;
+    }
+    var day=e.target.closest?e.target.closest('.dp-day'):null;
+    if(day){
+      sel=new Date(view.y,view.m+(+day.getAttribute('data-off')),+day.getAttribute('data-d'));
+      syncTrigger(); close();
+    }
+  });
+
+  api.close=close;
+  api.getValue=function(){ return input.value; };
+  syncTrigger();
+  return api;
+}
+
+makePicker('[data-dp="from"]');
+makePicker('[data-dp="to"]');
+
+document.addEventListener('click',function(e){
+  if(openPicker && (!e.target.closest || !e.target.closest('.dp'))) openPicker.close();
+});
+document.addEventListener('keydown',function(e){
+  if((e.key==='Escape'||e.key==='Esc') && openPicker) openPicker.close();
+});
+
+/* ============================================================
+   Export — buildReportText() feeds both Copy text and PDF
+   ============================================================ */
+function num(v){ return (v===undefined||v==='')?'':v; }
+function buildReportText(){
+  var r=REPORT, L=[];
+  L.push('Hi Everyone,');
+  L.push('');
+  L.push('Monday Report — '+r.weekLabel);
+  L.push('');
+  L.push('Total Deals: '+r.kpi.week.deals);
+  L.push('US Total: '+r.kpi.week.us+'   |   EU Total: '+r.kpi.week.eu);
+  L.push('Gold & Above — US '+r.kpi.week.goldUS+' / EU '+r.kpi.week.goldEU);
+  L.push('');
+  L.push('UNITED STATES — '+r.regions.us.total+' total: '+r.regions.us.dinner+' dinner, '+r.regions.us.event+' event, '+r.regions.us.gold+' Gold & Above');
+  L.push('EUROPE — '+r.regions.eu.total+' total: '+r.regions.eu.event+' event, '+r.regions.eu.dinner+' dinner, '+r.regions.eu.gold+' Gold & Above');
+  L.push('');
+  L.push('====================================================');
+  L.push('DELEGATE STATS (Rep Leaderboard) — '+r.reps.length+' reps');
+  L.push('Sheet: '+r.sheetUrl);
+  L.push('----------------------------------------------------');
+  r.reps.forEach(function(rp){ L.push('  '+rp.name+': '+rp.value); });
+  L.push('');
+  L.push('====================================================');
+  L.push('OVERRIDE BONUS BY EVENT — '+r.overrides.length+' events');
+  L.push('----------------------------------------------------');
+  r.overrides.forEach(function(o){ L.push('  '+o.event+': '+o.count); });
+  L.push('');
+  L.push('====================================================');
+  L.push('DINNERS THIS WEEK');
+  L.push('----------------------------------------------------');
+  L.push('US Dinners:');
+  r.dinners.us.forEach(function(d){ L.push('  '+d.name+' — '+d.date+' — '+d.city+' — '+d.delegates+' delegates — Pitching '+d.pitching); });
+  L.push('EU Dinners:');
+  r.dinners.eu.forEach(function(d){ L.push('  '+d.name+' — '+d.date+' — '+d.city+' — '+d.delegates+' delegates — Pitching '+d.pitching); });
+  L.push('');
+  L.push('====================================================');
+  L.push('EVENTS PIPELINE');
+  L.push('----------------------------------------------------');
+
+  function metaLine(g){
+    var parts=[];
+    if(g.naw) parts.push('NAW: '+g.naw);
+    if(g.weeksToNAW!=='' && g.weeksToNAW!=null) parts.push('Weeks until NAW: '+g.weeksToNAW);
+    if(g.pitchingWeeks!=='' && g.pitchingWeeks!=null) parts.push('Pitching Weeks: '+g.pitchingWeeks);
+    return parts.join('  |  ');
+  }
+  function trackLines(t){
+    var out=[];
+    var head='    '+t.code+': '+t.delegates+' delegates';
+    out.push(head);
+    if(t.grades){
+      var gl='       Diamond '+(t.grades.Diamond||0)+' | Platinum '+(t.grades.Platinum||0)+' | Gold '+(t.grades.Gold||0)+' | Silver '+(t.grades.Silver||0);
+      if(t.ungraded) gl+='  ('+t.ungraded+')';
+      out.push(gl);
+    } else {
+      out.push('       (no grades)');
+    }
+    var extra=[];
+    if(t.rebooks!==undefined && t.rebooks!=='') extra.push('Rebooks '+t.rebooks);
+    if(t.vendors!==undefined && t.vendors!=='') extra.push('Vendors '+t.vendors);
+    if(t.healthPlans!==undefined) extra.push('Health Plans '+t.healthPlans);
+    if(t.localDelegates!==undefined) extra.push('Local Delegates '+t.localDelegates);
+    if(t.total!==undefined) extra.push('Total '+t.total);
+    if(extra.length) out.push('       '+extra.join(' | '));
+    return out;
+  }
+  function groupLines(g){
+    L.push('  ['+g.title+']  ('+g.dates+') — '+g.headline);
+    var ml=metaLine(g); if(ml) L.push('    '+ml);
+    g.tracks.forEach(function(t){ trackLines(t).forEach(function(x){ L.push(x); }); });
+    L.push('');
+  }
+  L.push('US EVENTS:');
+  r.events.us.forEach(groupLines);
+  L.push('EUROPE EVENTS:');
+  r.events.eu.forEach(groupLines);
+  L.push('Best,');
+  L.push('Operations');
+  return L.join('\n');
+}
+
+/* Copy text */
+$('#btnCopy').addEventListener('click',function(){
+  var txt=buildReportText();
+  function done(){ if(window.MA&&MA.toast) MA.toast('Report copied'); }
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea'); ta.value=txt;
+      ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+    }catch(e){ if(window.MA&&MA.toast) MA.toast('Copy failed'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  } else { fallback(); }
+});
+
+/* Download PDF (jsPDF) with print fallback */
+$('#btnPdf').addEventListener('click',function(){
+  var txt=buildReportText();
+  var jsPDF=(window.jspdf&&window.jspdf.jsPDF)?window.jspdf.jsPDF:(window.jsPDF||null);
+  if(!jsPDF){ printFallback(txt); return; }
+  try{
+    var doc=new jsPDF({unit:'pt',format:'a4'});
+    var margin=40, top=48, lineH=13, fontSize=9;
+    var pageW=doc.internal.pageSize.getWidth();
+    var pageH=doc.internal.pageSize.getHeight();
+    var maxW=pageW-margin*2;
+    doc.setFont('helvetica','normal'); doc.setFontSize(fontSize);
+    var lines=doc.splitTextToSize(txt,maxW);
+    var y=top;
+    for(var i=0;i<lines.length;i++){
+      if(y>pageH-margin){ doc.addPage(); y=top; }
+      doc.text(lines[i],margin,y);
+      y+=lineH;
+    }
+    doc.save(REPORT.pdfName);
+    if(window.MA&&MA.toast) MA.toast('PDF downloaded');
+  }catch(e){ printFallback(txt); }
+});
+function printFallback(txt){
+  var w=window.open('','_blank');
+  if(!w){ if(window.MA&&MA.toast) MA.toast('Enable pop-ups to print the report'); return; }
+  w.document.write('<html><head><title>'+REPORT.pdfName.replace('.pdf','')+'</title>'
+    +'<style>body{font-family:Menlo,Consolas,monospace;font-size:11px;white-space:pre-wrap;padding:24px;color:#1F1F1F}</style></head><body></body></html>');
+  w.document.body.textContent=txt;
+  w.document.close(); w.focus();
+  setTimeout(function(){ w.print(); },250);
+  if(window.MA&&MA.toast) MA.toast('PDF downloaded');
+}
+
+/* ============================================================
+   WoW Trends — week-over-week deltas from weekly snapshots.
+   Current values are derived from REPORT (this week = current);
+   prior weeks are mocked deterministically (seeded per metric /
+   campaign) so the trend is stable across reloads and no data is
+   lost. The WoW delta is always current − immediately-prior week.
+   FR-15 / FR-15a / §10.8 / EC-14.
+   ============================================================ */
+var wowWin=8;                         /* trend window in weeks (4/8/12) */
+var WOW_MAX=12;                       /* longest history we ever hold   */
+var snapshotMissing=false;            /* EC-14 flag — flip to true to demo the empty state */
+var WOW_BASE=new Date(2026,5,23);     /* Week of Jun 23, 2026           */
+
+/* ---- deterministic seeded PRNG (stable per name) ---- */
+function wowHash(str){ var h=2166136261>>>0; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function wowRand(seed){ var a=seed>>>0; return function(){ a=(a+0x6D2B79F5)|0; var t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+/* Build a 12-point weekly series ENDING at `current`, gently trending
+   up toward the event (registrations grow over time) with small seeded
+   week-to-week variation. Non-negative integers. */
+function makeSeries(name,current){
+  current=Math.max(0,Math.round(current||0));
+  var rnd=wowRand(wowHash(name+'|'+current)), arr=new Array(WOW_MAX);
+  arr[WOW_MAX-1]=current;
+  for(var i=WOW_MAX-2;i>=0;i--){
+    var frac=0.015+rnd()*0.05;                                   /* 1.5%–6.5% weekly growth */
+    var step=Math.max(1,Math.round(arr[i+1]*frac));
+    var noise=Math.round((rnd()-0.5)*Math.max(1,arr[i+1]*0.015)); /* small jitter */
+    arr[i]=Math.max(0,arr[i+1]-step+noise);
+  }
+  return arr;
+}
+function parseHeadline(h){ var m=String(h==null?'':h).match(/\d+/); return m?parseInt(m[0],10):0; }
+
+/* ---- WOW model, computed once from REPORT ---- */
+var WOW=(function(){
+  var groups=[];
+  REPORT.events.us.forEach(function(g){ groups.push({name:g.title,region:'US',value:parseHeadline(g.headline)}); });
+  REPORT.events.eu.forEach(function(g){ groups.push({name:g.title,region:'EU',value:parseHeadline(g.headline)}); });
+  var totalDelegates=groups.reduce(function(s,g){ return s+g.value; },0);
+  var gm={Diamond:0,Platinum:0,Gold:0,Silver:0}, vendors=0;
+  REPORT.events.us.concat(REPORT.events.eu).forEach(function(g){
+    g.tracks.forEach(function(t){
+      if(t.grades){ gm.Diamond+=t.grades.Diamond||0; gm.Platinum+=t.grades.Platinum||0; gm.Gold+=t.grades.Gold||0; gm.Silver+=t.grades.Silver||0; }
+      if(typeof t.vendors==='number') vendors+=t.vendors;
+    });
+  });
+  var k=REPORT.kpi.week;
+  var metrics=[
+    {key:'deals',    label:'Total Deals',   value:k.deals,            sub:'All regions'},
+    {key:'us',       label:'US Total',      value:k.us,               sub:'United States'},
+    {key:'eu',       label:'EU Total',      value:k.eu,               sub:'Europe'},
+    {key:'gold',     label:'Gold & Above',  value:k.goldUS+k.goldEU,  sub:'US '+k.goldUS+' · EU '+k.goldEU},
+    {key:'delegates',label:'Total Delegates',value:totalDelegates,    sub:'Sum of event headlines'},
+    {key:'vendors',  label:'Total Vendors', value:vendors,            sub:'Across all tracks'}
+  ];
+  metrics.forEach(function(m){ m.series=makeSeries('metric:'+m.key,m.value); });
+  groups.forEach(function(g){ g.series=makeSeries('camp:'+g.name,g.value); });
+  var grades=[
+    {name:'Diamond', color:'var(--color-primary)',    value:gm.Diamond},
+    {name:'Platinum',color:'var(--color-info)',       value:gm.Platinum},
+    {name:'Gold',    color:'var(--color-warning)',    value:gm.Gold},
+    {name:'Silver',  color:'var(--color-text-muted)', value:gm.Silver}
+  ];
+  grades.forEach(function(gr){ gr.series=makeSeries('grade:'+gr.name,gr.value); });
+  return {metrics:metrics, groups:groups, grades:grades, totalDelegates:totalDelegates, vendors:vendors, gm:gm};
+})();
+
+function metricSeries(key){ for(var i=0;i<WOW.metrics.length;i++){ if(WOW.metrics[i].key===key) return WOW.metrics[i].series; } return null; }
+/* Prior week value — null when the snapshot is missing (EC-14) or too short. */
+function priorOf(series){ if(snapshotMissing) return null; return (series && series.length>=2)?series[series.length-2]:null; }
+function winSlice(series){ return series.slice(WOW_MAX-wowWin); }
+
+/* ---- delta chip helper (up=success / down=danger / 0=muted / null="—") ---- */
+function deltaChip(cur,prior){
+  if(prior==null) return '<span class="wow-chip neu" title="WoW data unavailable">—</span>';
+  var d=cur-prior;
+  if(d>0) return '<span class="wow-chip up">▲ +'+d+'</span>';
+  if(d<0) return '<span class="wow-chip dn">▼ −'+Math.abs(d)+'</span>';
+  return '<span class="wow-chip neu">0</span>';
+}
+function deltaText(cur,prior){ if(prior==null) return '—'; var d=cur-prior; return d>0?'+'+d:(d<0?'−'+Math.abs(d):'0'); }
+function pctText(cur,prior){ if(prior==null||prior===0) return '—'; var p=(cur-prior)/prior*100; return (p>0?'+':(p<0?'−':''))+Math.abs(p).toFixed(1)+'%'; }
+
+/* ---- week labels (oldest -> newest) for the current window ---- */
+function weekLabels(n){
+  var out=[];
+  for(var i=0;i<n;i++){ var wk=n-1-i; var d=new Date(WOW_BASE.getTime()-wk*7*86400000); out.push(MONTHS_ABBR[d.getMonth()]+' '+d.getDate()); }
+  return out;
+}
+
+/* ---- inline-SVG sparkline ---- */
+function sparkSVG(data,w,h,color,fill){
+  if(!data||!data.length) return '';
+  /* vertical padding scales with box height so min/max points sit INSIDE the box */
+  var padY=Math.max(3,Math.round(h*0.12)), padX=3;
+  var min=Math.min.apply(null,data), max=Math.max.apply(null,data), rng=(max-min)||1;
+  var n=data.length, xstep=(w-padX*2)/((n-1)||1);
+  var pts=data.map(function(v,i){ return [padX+i*xstep, padY+(h-padY*2)*(1-(v-min)/rng)]; });
+  var line=pts.map(function(p,i){ return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ');
+  var last=pts[pts.length-1], area='';
+  if(fill) area='<path d="'+line+' L'+last[0].toFixed(1)+' '+(h-padY)+' L'+pts[0][0].toFixed(1)+' '+(h-padY)+' Z" fill="'+color+'" opacity="0.10"/>';
+  return '<svg class="wow-svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'
+    +area+'<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+    +'<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="2.4" fill="'+color+'"/></svg>';
+}
+
+/* ---- inline-SVG multi-line / area chart with interactive hover ---- */
+/* Renders into mountEl (a .wow-plot div), draws the chart + a hover layer
+   (vertical guide + point highlights) and a DS-styled HTML tooltip that
+   snaps to the nearest week on mousemove and stays within the chart. */
+function buildInteractiveChart(mountEl,seriesList,labels,opts){
+  if(!mountEl) return;
+  opts=opts||{};
+  var W=640,H=220,padL=42,padR=14,padT=14,padB=28;
+  var all=[]; seriesList.forEach(function(s){ all=all.concat(s.data); });
+  var min=Math.min.apply(null,all), max=Math.max.apply(null,all);
+  var lo=Math.max(0,Math.floor(min*0.94)), hi=Math.ceil(max*1.06); if(hi<=lo) hi=lo+1;
+  var n=labels.length, xstep=(W-padL-padR)/((n-1)||1);
+  function X(i){ return padL+i*xstep; }
+  function Y(v){ return padT+(H-padT-padB)*(1-(v-lo)/(hi-lo)); }
+  var grid='',ylab='',gc=4;
+  for(var g=0;g<=gc;g++){ var val=lo+(hi-lo)*g/gc, y=Y(val);
+    grid+='<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="var(--color-border)" stroke-width="1"/>';
+    ylab+='<text x="'+(padL-6)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--color-text-muted)">'+Math.round(val)+'</text>';
+  }
+  var xlab='',step=n>8?2:1;
+  labels.forEach(function(lb,i){ if(i%step===0||i===n-1) xlab+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" fill="var(--color-text-muted)">'+A(lb)+'</text>'; });
+  var paths=seriesList.map(function(s,si){
+    var d=s.data.map(function(v,i){ return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); }).join(' ');
+    var lx=X(s.data.length-1), ly=Y(s.data[s.data.length-1]), fill='';
+    if(opts.area&&si===0) fill='<path d="'+d+' L'+lx.toFixed(1)+' '+Y(lo).toFixed(1)+' L'+X(0).toFixed(1)+' '+Y(lo).toFixed(1)+' Z" fill="'+s.color+'" opacity="0.10"/>';
+    return fill+'<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3" fill="'+s.color+'"/>';
+  }).join('');
+  /* hover layer: guide line + one highlight dot per series */
+  var hdots=seriesList.map(function(s){ return '<circle class="wdot" r="4" fill="'+s.color+'"/>'; }).join('');
+  var hover='<g class="wow-hover"><line class="wguide" y1="'+padT+'" y2="'+(H-padB)+'"/>'+hdots+'</g>';
+  var hit='<rect class="whit" x="'+padL+'" y="'+padT+'" width="'+(W-padL-padR)+'" height="'+(H-padT-padB)+'" fill="transparent"/>';
+  mountEl.innerHTML='<svg class="wow-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img">'
+    +grid+ylab+xlab+paths+hover+hit+'</svg><div class="wow-tip"></div>';
+
+  var svg=mountEl.querySelector('.wow-svg'),
+      hoverG=mountEl.querySelector('.wow-hover'),
+      guide=mountEl.querySelector('.wguide'),
+      dots=[].slice.call(mountEl.querySelectorAll('.wdot')),
+      tip=mountEl.querySelector('.wow-tip');
+
+  function show(i){
+    var gx=X(i);
+    guide.setAttribute('x1',gx.toFixed(1)); guide.setAttribute('x2',gx.toFixed(1));
+    dots.forEach(function(dot,si){ var yy=Y(seriesList[si].data[i]); dot.setAttribute('cx',gx.toFixed(1)); dot.setAttribute('cy',yy.toFixed(1)); });
+    hoverG.classList.add('on');
+    /* tooltip content */
+    var rows=seriesList.map(function(s){
+      return '<div class="tt-row"><i style="background:'+s.color+'"></i><span>'+A(s.name)+'</span><b>'+s.data[i]+'</b></div>';
+    }).join('');
+    tip.innerHTML='<div class="tt-wk">'+A(labels[i])+'</div>'+rows;
+    /* position tooltip within plot bounds (svg fills mountEl width) */
+    var rect=svg.getBoundingClientRect();
+    var sx=rect.width/W, sy=rect.height/H;
+    var topY=Math.min.apply(null,seriesList.map(function(s){ return Y(s.data[i]); }));
+    var px=gx*sx, py=topY*sy;
+    var half=tip.offsetWidth/2, pw=rect.width;
+    px=Math.max(half+2,Math.min(pw-half-2,px));
+    tip.style.left=px+'px'; tip.style.top=py+'px';
+    tip.classList.add('on');
+  }
+  function hide(){ hoverG.classList.remove('on'); tip.classList.remove('on'); }
+  function onMove(e){
+    var rect=svg.getBoundingClientRect(); if(!rect.width) return;
+    var ix=(e.clientX-rect.left)*(W/rect.width);
+    var i=Math.round((ix-padL)/(xstep||1)); i=Math.max(0,Math.min(n-1,i));
+    show(i);
+  }
+  mountEl.addEventListener('mousemove',onMove);
+  mountEl.addEventListener('mouseleave',hide);
+}
+function legendHTML(items){
+  return '<div class="wow-legend">'+items.map(function(it){ return '<span class="lg"><i style="background:'+it.color+'"></i>'+A(it.name)+'</span>'; }).join('')+'</div>';
+}
+
+function wowSorted(){
+  return WOW.groups.slice().sort(function(a,b){
+    var pa=priorOf(a.series), pb=priorOf(b.series);
+    var da=pa==null?0:Math.abs(a.value-pa), db=pb==null?0:Math.abs(b.value-pb);
+    return db-da;
+  });
+}
+
+/* ============================================================
+   WoW render — reads wowWin; called at init and on window change
+   ============================================================ */
+function renderWow(){
+  var host=$('#wowRoot'); if(!host) return;
+  var labels=weekLabels(wowWin);
+  var missEl=$('#wowMissing'); if(missEl) missEl.classList.toggle('hidden',!snapshotMissing);
+
+  /* Section 1 — Portfolio KPIs with WoW deltas + sparklines */
+  var tiles=WOW.metrics.map(function(m){
+    var data=winSlice(m.series), prior=priorOf(m.series);
+    return '<div class="wkpi"><div class="k">'+A(m.label)+'</div>'
+      +'<div class="vrow"><span class="v">'+m.value+'</span>'+deltaChip(m.value,prior)+'</div>'
+      +'<div class="s">'+A(m.sub)+'</div>'
+      +'<div class="spark">'+sparkSVG(data,480,52,'var(--color-primary)',true)+'</div></div>';
+  }).join('');
+  var html='<div class="card"><div class="card-h"><h2><i data-lucide="activity"></i> Portfolio KPIs</h2>'
+    +'<span class="sp"><span class="wow-weeklabel">vs prior week · last '+wowWin+' wks</span></span></div>'
+    +'<div class="wkpi-row">'+tiles+'</div></div>';
+
+  /* Section 2 — Trend charts (US vs EU deals; Total Delegates area) */
+  var usData=winSlice(metricSeries('us')), euData=winSlice(metricSeries('eu')), delData=winSlice(metricSeries('delegates'));
+  html+='<div class="card"><div class="card-h"><h2><i data-lucide="line-chart"></i> Trend Charts</h2>'
+    +'<span class="sp"><span class="wow-weeklabel">Last '+wowWin+' weeks</span></span></div>'
+    +'<div class="wow-charts">'
+      +'<div class="wow-chart-box"><div class="wow-chart-title">Deals — US vs EU</div>'
+        +legendHTML([{name:'US',color:'var(--chart-1)'},{name:'EU',color:'var(--chart-2)'}])
+        +'<div class="wow-plot" id="wowChartDeals"></div>'
+      +'</div>'
+      +'<div class="wow-chart-box"><div class="wow-chart-title">Total Delegates</div>'
+        +legendHTML([{name:'Delegates',color:'var(--chart-1)'}])
+        +'<div class="wow-plot" id="wowChartDeleg"></div>'
+      +'</div>'
+    +'</div></div>';
+
+  /* Section 3 — Grade mix shift (WoW) */
+  var maxG=Math.max.apply(null,WOW.grades.map(function(g){return g.value;}))||1;
+  var gcells=WOW.grades.map(function(gr){
+    var prior=priorOf(gr.series);
+    return '<div class="gmix-cell"><div class="gmix-top"><span class="gmix-dot" style="background:'+gr.color+'"></span>'
+      +'<span class="gmix-name">'+A(gr.name)+'</span></div>'
+      +'<div class="gmix-vrow"><span class="gmix-v">'+gr.value+'</span>'+deltaChip(gr.value,prior)+'</div>'
+      +'<div class="gmix-bar"><span style="width:'+(gr.value/maxG*100).toFixed(1)+'%;background:'+gr.color+'"></span></div>'
+      +'<div class="gmix-prev">Last week '+(prior==null?'—':prior)+'</div></div>';
+  }).join('');
+  html+='<div class="card"><div class="card-h"><h2><i data-lucide="gem"></i> Grade Mix Shift</h2>'
+    +'<span class="sp"><span class="wow-weeklabel">this week vs last week</span></span></div>'
+    +'<div class="gmix">'+gcells+'</div></div>';
+
+  /* Section 4 — Per-campaign WoW (sorted by |Δ| desc; top 12 + View all) */
+  var sorted=wowSorted();
+  var rows=sorted.map(function(g,i){
+    var prior=priorOf(g.series), data=winSlice(g.series);
+    var d=prior==null?0:g.value-prior;
+    var sc=d>0?'var(--color-success)':(d<0?'var(--color-danger)':'var(--color-text-muted)');
+    return '<tr>'
+      +'<td><span class="wow-camp-name">'+A(g.name)+'</span></td>'
+      +'<td><span class="count-chip mini">'+A(g.region)+'</span></td>'
+      +'<td class="num">'+g.value+'</td>'
+      +'<td class="num">'+(prior==null?'—':prior)+'</td>'
+      +'<td>'+deltaChip(g.value,prior)+'</td>'
+      +'<td class="num">'+pctText(g.value,prior)+'</td>'
+      +'<td class="wow-spark-cell">'+sparkSVG(data,90,26,sc,true)+'</td></tr>';
+  }).join('');
+  html+='<div class="card"><div class="card-h"><h2><i data-lucide="table"></i> Per-Campaign WoW <span class="count-chip">'+sorted.length+'</span></h2>'
+    +'<span class="sp"><span class="wow-weeklabel">biggest movers first</span></span></div>'
+    +'<div class="table-wrap ds-table-wrap"><table><thead><tr>'
+      +'<th>Campaign</th><th style="width:64px">Region</th><th class="num">This wk</th><th class="num">Last wk</th>'
+      +'<th style="width:96px">&Delta;</th><th class="num">% change</th><th style="width:104px">Trend</th>'
+    +'</tr></thead><tbody id="wowCampBody">'+rows+'</tbody></table></div></div>';
+
+  host.innerHTML=html;
+
+  /* mount the two interactive trend charts (guide line + point highlight + DS tooltip) */
+  buildInteractiveChart($('#wowChartDeals'),
+    [{name:'US',color:'var(--chart-1)',data:usData},{name:'EU',color:'var(--chart-2)',data:euData}],labels,{});
+  buildInteractiveChart($('#wowChartDeleg'),
+    [{name:'Delegates',color:'var(--chart-1)',data:delData}],labels,{area:true});
+
+  var va=$('#wowViewAll');
+  if(va) va.addEventListener('click',function(){
+    var xrows=$$('#wowCampBody tr.xtra');
+    var collapsed=xrows.length && xrows[0].classList.contains('hidden');
+    xrows.forEach(function(tr){ tr.classList.toggle('hidden',!collapsed); });
+    va.textContent=collapsed?'Show less':'View all ('+WOW.groups.length+')';
+  });
+
+  if(window.lucide) lucide.createIcons();
+}
+
+/* trend-window switcher — re-renders charts + sparklines (deltas unchanged) */
+$$('#wowWinSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    $$('#wowWinSeg button').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    wowWin=parseInt(b.getAttribute('data-win'),10)||8;
+    renderWow();
+  });
+});
+
+/* ============================================================
+   At-Risk Events — automated severity engine (FR-13 / 13a / 13b / 13c)
+   Scores every upcoming assembly campaign (US+EU) and every dinner
+   (US+EU) from REPORT against a configurable rule set. Severity =
+   the highest severity among triggered rules (red>yellow>green);
+   green when none fired. Targets are mocked deterministically (seeded
+   from the event/campaign name) so results are stable across reloads;
+   all other inputs (tracks, vendors, Silver, NAW/pitching weeks) are
+   the real REPORT figures.
+   ============================================================ */
+/* --- default thresholds (Admin Assembly/Dinner config) --- */
+var RISK_CFG={
+  silverCap:15, silverApproach:0.90,
+  ratioTarget:3, ratioTol:0.5, ratioFarLo:1.5, ratioFarHi:6,
+  shortfallPitching:4, shortfallRed:0.60,
+  nawProxWeeks:3, nawTargetPct:0.70,
+  nearPitching:2,
+  dinnerRed:0.70, dinnerOver:1.10
+};
+var SEV_RANK={green:0,yellow:1,red:2};
+var SEV_NAME={red:'Critical',yellow:'At-risk',green:'On-track'};
+/* parse a possibly-labelled integer ("4 weeks","5 Weeks","0","" ) -> int|null */
+function riskNum(v){ if(v==null||v==='') return null; var m=String(v).match(/\d+/); return m?parseInt(m[0],10):null; }
+/* deterministic mocked target seeded from the event name */
+var ASM_RATIOS=[0.55,0.68,0.85,1.0,1.12,1.28];   /* delegates ÷ target -> mix of under/near/healthy */
+var DIN_RATIOS=[0.60,0.82,1.00,1.05,1.22];
+function asmTarget(name,del){ var r=ASM_RATIOS[wowHash('asm-tgt:'+name)%ASM_RATIOS.length]; return Math.max(1,Math.round((del||1)/r)); }
+function dinTarget(name,del){ var r=DIN_RATIOS[wowHash('din-tgt:'+name)%DIN_RATIOS.length]; return Math.max(1,Math.round((del||1)/r)); }
+/* month/day -> comparable timestamp (year 2026) for the "soonest date" sort */
+var RISK_MONTHS={jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11};
+function riskWhen(str){
+  var s=String(str||'').toLowerCase(), mon=null, key;
+  for(key in RISK_MONTHS){ if(RISK_MONTHS.hasOwnProperty(key) && s.indexOf(key)>=0){ if(mon==null||key.length>mon.k) mon={i:RISK_MONTHS[key],k:key.length}; } }
+  var m=s.match(/\d{1,2}/), day=m?parseInt(m[0],10):1;
+  if(mon==null) return new Date(2026,11,31).getTime();
+  return new Date(2026,mon.i,day).getTime();
+}
+function chipHTML(sev,label){ return '<span class="rchip sev-'+sev+'"><span class="dot"></span>'+A(label)+'</span>'; }
+function bump(cur,sev){ return SEV_RANK[sev]>SEV_RANK[cur]?sev:cur; }
+
+function scoreAssembly(g,region,id){
+  var del=parseHeadline(g.headline);
+  var target=asmTarget(g.title,del);
+  var pit=riskNum(g.pitchingWeeks), naw=riskNum(g.weeksToNAW);
+  var pct=target?Math.round(del/target*100):100;
+  var silver=g.tracks.reduce(function(s,t){ return s+(t.grades?(t.grades.Silver||0):0); },0);
+  var vendorsTotal=g.tracks.reduce(function(s,t){ return s+(typeof t.vendors==='number'?t.vendors:0); },0);
+  var rules=[], sev='green';
+  /* R1 — delegate shortfall */
+  if(del<target && pit!=null && pit<=RISK_CFG.shortfallPitching){
+    var r1=(del<target*RISK_CFG.shortfallRed)||(pit<=1)?'red':'yellow';
+    rules.push({sev:r1,label:'Delegate shortfall '+del+'/'+target}); sev=bump(sev,r1);
+  }
+  /* R2 — Silver cap */
+  if(silver>=RISK_CFG.silverCap){ rules.push({sev:'red',label:'Silver cap breached '+silver+'/'+RISK_CFG.silverCap}); sev=bump(sev,'red'); }
+  else if(silver>=RISK_CFG.silverCap*RISK_CFG.silverApproach){ rules.push({sev:'yellow',label:'Silver approaching '+silver+'/'+RISK_CFG.silverCap}); sev=bump(sev,'yellow'); }
+  /* R3 — delegate-to-vendor ratio (per track) */
+  g.tracks.forEach(function(t){
+    if(typeof t.vendors==='number' && t.vendors>0){
+      var r=t.delegates/t.vendors;
+      if(r<RISK_CFG.ratioTarget-RISK_CFG.ratioTol || r>RISK_CFG.ratioTarget+RISK_CFG.ratioTol){
+        var r3=(r<RISK_CFG.ratioFarLo||r>RISK_CFG.ratioFarHi)?'red':'yellow';
+        rules.push({sev:r3,label:'Ratio '+r.toFixed(1)+':1 off-band ('+t.code+')'}); sev=bump(sev,r3);
+      }
+    }
+  });
+  /* R4 — NAW proximity */
+  if(naw!=null && naw<=RISK_CFG.nawProxWeeks && del<target*RISK_CFG.nawTargetPct){
+    var r4=naw<=1?'red':'yellow';
+    rules.push({sev:r4,label:'NAW in '+naw+' wk'+(naw===1?'':'s')+' · '+pct+'% target'}); sev=bump(sev,r4);
+  }
+  /* R5 — zero-vendor track near event */
+  g.tracks.forEach(function(t){
+    if(typeof t.vendors==='number' && t.vendors===0 && t.delegates>0){
+      var near=(pit!=null && pit<=RISK_CFG.nearPitching);
+      var r5=near?'red':'yellow';
+      rules.push({sev:r5,label:'Track '+t.code+' · 0 vendors'}); sev=bump(sev,r5);
+    }
+  });
+  return {id:id,type:'Assembly',region:region,name:g.title,dateRange:g.dates,
+    del:del,target:target,gap:target-del,pct:pct,pit:pit,naw:naw,nawStr:g.naw,
+    silver:silver,vendorsTotal:vendorsTotal,tracks:g.tracks,when:riskWhen(g.dates),
+    sev:sev,rules:rules};
+}
+
+function scoreDinner(d,region,id){
+  var del=d.delegates||0;
+  var target=dinTarget(d.name,del);
+  var pct=target?Math.round(del/target*100):100;
+  var rules=[], sev='green';
+  if(del<target){
+    var rr=(del<target*RISK_CFG.dinnerRed)?'red':'yellow';
+    rules.push({sev:rr,label:'Under target '+del+'/'+target}); sev=bump(sev,rr);
+  } else if(del>target*RISK_CFG.dinnerOver){
+    var over=Math.round((del/target-1)*100);
+    rules.push({sev:'yellow',label:'Over target '+del+'/'+target+' (+'+over+'%)'}); sev=bump(sev,'yellow');
+  }
+  return {id:id,type:'Dinner',region:region,name:d.name,dateRange:d.date,
+    del:del,target:target,gap:target-del,pct:pct,city:d.city,pitchingDays:d.pitching,
+    when:riskWhen(d.date),sev:sev,rules:rules};
+}
+
+var RISK=(function(){
+  var list=[], i=0;
+  REPORT.events.us.forEach(function(g){ list.push(scoreAssembly(g,'US','ra-'+(i++))); });
+  REPORT.events.eu.forEach(function(g){ list.push(scoreAssembly(g,'EU','ra-'+(i++))); });
+  REPORT.dinners.us.forEach(function(d){ list.push(scoreDinner(d,'US','rd-'+(i++))); });
+  REPORT.dinners.eu.forEach(function(d){ list.push(scoreDinner(d,'EU','rd-'+(i++))); });
+  return list;
+})();
+
+var riskOnly=true;      /* FR-13b — default ON (red + yellow) */
+var riskSort='severity';
+
+function riskTrackHTML(t,pit){
+  var flags=[], sub=[];
+  if(typeof t.vendors==='number'){
+    sub.push('Vendors <b>'+t.vendors+'</b>');
+    if(t.vendors>0){
+      var r=t.delegates/t.vendors;
+      sub.push('Ratio <b>'+r.toFixed(1)+':1</b>');
+      if(r<RISK_CFG.ratioTarget-RISK_CFG.ratioTol || r>RISK_CFG.ratioTarget+RISK_CFG.ratioTol){
+        var r3=(r<RISK_CFG.ratioFarLo||r>RISK_CFG.ratioFarHi)?'red':'yellow';
+        flags.push(chipHTML(r3,'Ratio '+r.toFixed(1)+':1 off-band'));
+      }
+    } else if(t.delegates>0){
+      var near=(pit!=null && pit<=RISK_CFG.nearPitching);
+      flags.push(chipHTML(near?'red':'yellow','0 vendors'));
+    }
+  } else if(t.vendors!==undefined && t.vendors!==''){
+    sub.push('Vendors <b>'+A(t.vendors)+'</b>');
+  }
+  if(t.rebooks!==undefined && t.rebooks!=='') sub.push('Rebooks <b>'+A(t.rebooks)+'</b>');
+  if(t.localDelegates!==undefined) sub.push('Local <b>'+A(t.localDelegates)+'</b>');
+  var html='<div class="etrk"><div class="etrk-top"><span class="etrk-code">'+A(t.code)+'</span>'
+    +'<span class="etrk-n">'+A(t.delegates)+'<small>del</small></span></div>'
+    +gradeSplit(t.grades,t.ungraded);
+  if(sub.length) html+='<div class="etrk-sub">'+sub.join('')+'</div>';
+  if(flags.length) html+='<div class="rchips" style="margin-top:8px">'+flags.join('')+'</div>';
+  return html+'</div>';
+}
+
+function riskBodyHTML(e){
+  if(e.type==='Dinner'){
+    var tiles=[
+      '<span class="mtile">City <b>'+A(e.city)+'</b></span>',
+      '<span class="mtile">Date <b>'+A(e.dateRange)+'</b></span>',
+      '<span class="mtile">Delegates <b>'+e.del+'</b> / <b>'+e.target+'</b></span>',
+      '<span class="mtile">Contracted target <b>'+e.target+'</b></span>',
+      '<span class="mtile">Registration <b>'+e.pct+'%</b></span>',
+      '<span class="mtile">Pitching <b>'+A(e.pitchingDays)+'</b></span>'
+    ];
+    return '<div class="revent-body"><div class="revent-detail"><div class="eg-meta">'+tiles.join('')+'</div></div></div>';
+  }
+  var tracks=e.tracks.map(function(t){ return riskTrackHTML(t,e.pit); }).join('');
+  var meta=[
+    '<span class="mtile">Target <b>'+e.target+'</b></span>',
+    '<span class="mtile">Gap <b>'+(e.gap>0?'+'+e.gap:e.gap)+'</b></span>',
+    '<span class="mtile">Attainment <b>'+e.pct+'%</b></span>',
+    '<span class="mtile">Silver total <b>'+e.silver+'</b>/'+RISK_CFG.silverCap+'</span>'
+  ];
+  if(e.nawStr) meta.push('<span class="mtile">NAW <b>'+A(e.nawStr)+'</b></span>');
+  if(e.naw!=null) meta.push('<span class="mtile">Weeks until NAW <b>'+e.naw+'</b></span>');
+  if(e.pit!=null) meta.push('<span class="mtile">Pitching Weeks <b>'+e.pit+'</b></span>');
+  meta.push('<span class="mtile">Vendors <b>'+e.vendorsTotal+'</b></span>');
+  return '<div class="revent-body"><div class="revent-detail">'+tracks
+    +'<div class="eg-meta">'+meta.join('')+'</div></div></div>';
+}
+
+function riskStat(k,v){ return '<span class="rstat"><span class="rstat-k">'+k+'</span><span class="rstat-v">'+v+'</span></span>'; }
+function riskStatsHTML(e){
+  var s=[];
+  s.push(riskStat('Delegates', e.del+' / '+e.target));
+  if(e.type==='Assembly'){
+    if(e.pit!=null) s.push(riskStat('Pitching', e.pit+' wk'));
+    if(e.naw!=null) s.push(riskStat('NAW', e.naw+' wk'));
+    s.push(riskStat('Vendors', e.vendorsTotal));
+  } else {
+    s.push(riskStat('Pitching', A(e.pitchingDays)));
+    if(e.city) s.push(riskStat('City', A(e.city)));
+  }
+  return '<div class="revent-stats">'+s.join('')+'</div>';
+}
+
+function riskRowHTML(e){
+  var flagsBlock=e.rules.length
+    ?'<div class="revent-flags">'
+       +'<div class="rchips">'+e.rules.map(function(r){ return chipHTML(r.sev,r.label); }).join('')+'</div></div>'
+    :'';
+  return '<div class="revent sev-'+e.sev+'" id="'+e.id+'">'
+    +'<button type="button" class="revent-head" data-rev="'+e.id+'" aria-expanded="false">'
+      +'<div class="revent-header">'
+        +'<span class="sev-badge sev-'+e.sev+'"><span class="dot"></span>'+SEV_NAME[e.sev]+'</span>'
+        +'<span class="revent-title">'+A(e.name)+'</span>'
+        +'<span class="rh-right">'
+          +'<span class="rtag">'+e.region+' · '+e.type+'</span>'
+          +'<span class="revent-dates">'+A(e.dateRange)+'</span>'
+        +'</span>'
+        +'<i data-lucide="chevron-down" class="revent-caret"></i>'
+      +'</div>'
+      +riskStatsHTML(e)
+      +flagsBlock
+    +'</button>'
+    +riskBodyHTML(e)
+  +'</div>';
+}
+
+function renderRiskSummary(){
+  var c={red:0,yellow:0,green:0};
+  RISK.forEach(function(e){ c[e.sev]++; });
+  var r=$('#legRed'), y=$('#legYellow'), g=$('#legGreen');
+  if(r) r.textContent=c.red;
+  if(y) y.textContent=c.yellow;
+  if(g) g.textContent=c.green;
+}
+
+function renderRiskList(){
+  var host=$('#riskList'); if(!host) return;
+  var list=RISK.filter(function(e){ return riskOnly?(e.sev!=='green'):true; });
+  list.sort(function(a,b){
+    if(riskSort==='date') return (a.when-b.when) || (SEV_RANK[b.sev]-SEV_RANK[a.sev]);
+    if(riskSort==='gap')  return (b.gap-a.gap) || (SEV_RANK[b.sev]-SEV_RANK[a.sev]);
+    return (SEV_RANK[b.sev]-SEV_RANK[a.sev]) || (b.gap-a.gap) || (a.when-b.when);
+  });
+  if(!list.length){
+    host.innerHTML='<div class="risk-empty"><i data-lucide="circle-check-big"></i> No at-risk events — every upcoming event is on-track. Turn off “Show at-risk only” to review all events.</div>';
+  } else {
+    host.innerHTML=list.map(riskRowHTML).join('');
+    $$('#riskList .revent-head').forEach(function(h){
+      h.addEventListener('click',function(){
+        var card=document.getElementById(h.getAttribute('data-rev'));
+        var open=card.classList.toggle('open');
+        h.setAttribute('aria-expanded',open?'true':'false');
+      });
+    });
+  }
+  if(window.lucide) lucide.createIcons();
+}
+
+function renderRisk(){ renderRiskSummary(); renderRiskList(); }
+
+/* wire toolbar (once) */
+(function(){
+  var only=$('#riskOnly');
+  if(only) only.addEventListener('change',function(){ riskOnly=only.checked; renderRiskList(); });
+  $$('#riskSort button').forEach(function(b){
+    b.addEventListener('click',function(){
+      $$('#riskSort button').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      riskSort=b.getAttribute('data-sort')||'severity';
+      renderRiskList();
+    });
+  });
+})();
+
+/* ============================================================
+   Delegate Stats — Q2 2026 rep performance (Deals + Points).
+   Authoritative per-rep quarter totals (index-aligned arrays);
+   each rep's total is split across the 14 quarter weeks (W14–W27)
+   with a shared team weekly curve + seeded per-rep jitter, using
+   largest-remainder rounding in 0.5 units so weekly values sum
+   EXACTLY to the rep's real total (stable across reloads).
+   ============================================================ */
+var DS_NAMES=["Aaron Daniels","Albert Nachmany","Alex Conlon","Alyssa Signorile","Amanda Canter","Amanda Nicholson","Brady Miller","Brian Florkowski","Caroline Danaher","Caroline Fults","Dimitri Rjedkin","Dylan DiSabatino","Ella Driscol","Emma Roensch","Galib Fahim","Gabriella Liberti","Garrett Litman","Gent Gashi","Grace Fernquist","HollyAnne Purvis","Isabella Myers","Jack Ferrari","Jack Preston","Jake Giblin","Jacob Salzberg","Joe Aniello","Kate Brosnihan","Kevin Ko","Kim McChristal","Kiel Forlenza","Kyle Stephenson","Laura Irwin","Lexy Hellman","Lexi Parker","Logan Crimmins","Macy Goode","Marissa Pierce","Mary Reasner","Megan Rollyson","Mike Avramidis","Mikaela McGarvey","Molly O'Neill","Natalie Crawford","Natasha Boysaw","Nina Massucci","Noah Tandy","Peggy Stansbery","Pete Adkins","Quinten Fox","Reilly Taft","Ria Jaisingh","Sami Diamond","Samantha Harker","Shannon Sabia","Tara Murray","Thomas Moran","Tommy Ramazzotto","Tommy Brennan","Vanessa Minniti","Will Flood","Zach Goldstein"];
+var DS_DEALS=[15,43,18,32.5,21,41,27,17,20,10,40.5,37,20,53.5,45,58,21,27,15,27.5,22,32,26,21,14,41.5,25,25,26,31,35,35.5,77,40,11,36,43,19,30,21,23,23,33,29,12,24.5,26,39,16,154,11,45,15,8.5,34.5,22,19,60.5,95,28,18];
+var DS_POINTS=[95,502.5,85,245,190,285,165,55,235,0,250,670,45,352.5,247.5,675,105,5,5,182.5,170,110,360,125,0,252.5,217.5,375,90,187.5,325,360,485,225,110,220,380,20,75,260,290,340,350,200,105,20,340,10,205,1067.5,130,262.5,140,62.5,0,45,90,432.5,535,260,100];
+/* shared weekly weight curve W14..W27 — registrations build over the
+   quarter, peak around W25 (idx 11), dip at W27 (idx 13). */
+var DS_CURVE=[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.35,1.40,1.15,0.85];
+var DS_WEEK_IDS=['W14','W15','W16','W17','W18','W19','W20','W21','W22','W23','W24','W25','W26','W27'];
+var DS_MONTHS=[
+  {id:'Apr',label:'Apr',full:'April',weeks:[0,1,2,3,4]},
+  {id:'May',label:'May',full:'May',weeks:[5,6,7,8]},
+  {id:'Jun',label:'Jun',full:'June',weeks:[9,10,11,12,13]}
+];
+var DS_ALL_WEEKS=[0,1,2,3,4,5,6,7,8,9,10,11,12,13];
+
+function dsR(x){ return Math.round(x*2)/2; }
+function dsFmt(x){ x=dsR(x); return (x%1===0)?String(x):x.toFixed(1); }
+
+/* Split `total` (multiple of 0.5) across weights using largest-remainder
+   rounding in 0.5 units — guarantees sum(result)===total, all >=0. */
+function splitTotal(total,weights){
+  var n=weights.length,r=new Array(n),j;
+  for(j=0;j<n;j++) r[j]=0;
+  if(!(total>0)) return r;
+  var s=0; for(j=0;j<n;j++) s+=weights[j];
+  if(s<=0){ for(j=0;j<n;j++) s+=(weights[j]=1); }
+  var units=Math.round(total*2), ideal=new Array(n), floorSum=0, rema=[];
+  for(j=0;j<n;j++){ var x=units*weights[j]/s, f=Math.floor(x); ideal[j]=f; floorSum+=f; rema.push({i:j,frac:x-f}); }
+  var left=units-floorSum;
+  rema.sort(function(a,b){ return b.frac-a.frac; });
+  for(var k=0;k<left&&k<n;k++){ ideal[rema[k].i]++; }
+  for(j=0;j<n;j++) r[j]=ideal[j]/2;
+  return r;
+}
+
+/* per-rep weekly model — reuses the seeded PRNG (wowHash/wowRand) */
+var DSTATS=(function(){
+  var reps=[];
+  for(var i=0;i<DS_NAMES.length;i++){
+    var name=DS_NAMES[i], dTot=DS_DEALS[i], pTot=DS_POINTS[i];
+    var rnd=wowRand(wowHash('dstat:'+name));
+    var w=DS_CURVE.map(function(c){ return Math.max(0.05,c*(1+(rnd()-0.5)*0.30)); });
+    var dWk=splitTotal(dTot,w);
+    var pWk=splitTotal(pTot,dWk);              /* points follow the rep's own deals distribution */
+    reps.push({name:name,deals:dTot,points:pTot,dWeek:dWk,pWeek:pWk});
+  }
+  return reps;
+})();
+/* team weekly totals (sum across reps) for the trend */
+var DS_TEAM=(function(){
+  var d=new Array(14), p=new Array(14), j;
+  for(j=0;j<14;j++){ d[j]=0; p[j]=0; }
+  DSTATS.forEach(function(r){ for(j=0;j<14;j++){ d[j]+=r.dWeek[j]; p[j]+=r.pWeek[j]; } });
+  for(j=0;j<14;j++){ d[j]=dsR(d[j]); p[j]=dsR(p[j]); }
+  return {deals:d,points:p};
+})();
+
+/* ---- selection state ---- */
+var dsGran='quarter';
+var dsSelected=['Q2'];
+var dsLeadSort='deals';
+var dsTableSort={col:'deals',dir:-1};
+var dsSearch='';
+var dsState={weeks:DS_ALL_WEEKS.slice(),periods:[],agg:[],totalDeals:0,totalPoints:0};
+
+function dsPeriodList(){
+  if(dsGran==='week') return DS_WEEK_IDS.map(function(id,i){ return {id:id,label:id,full:id,weeks:[i]}; });
+  if(dsGran==='month') return DS_MONTHS.map(function(m){ return {id:m.id,label:m.label,full:m.full,weeks:m.weeks}; });
+  return [{id:'Q2',label:'Q2 2026',full:'Q2 2026',weeks:DS_ALL_WEEKS.slice()}];
+}
+function dsSelectedPeriods(){
+  var list=dsPeriodList();
+  var sel=list.filter(function(p){ return dsSelected.indexOf(p.id)>=0; });
+  return sel.length?sel:list.slice();
+}
+function dsSelectedWeeks(){
+  var seen={}, out=[];
+  dsSelectedPeriods().forEach(function(p){ p.weeks.forEach(function(i){ if(!seen[i]){ seen[i]=1; out.push(i); } }); });
+  out.sort(function(a,b){ return a-b; });
+  return out;
+}
+function dsPeriodLabelText(){
+  var sel=dsSelectedPeriods(), list=dsPeriodList();
+  if(sel.length===1) return sel[0].label;
+  if(sel.length===list.length){
+    if(dsGran==='month') return 'Apr–Jun';
+    if(dsGran==='week') return 'W14–W27';
+    return 'Q2 2026';
+  }
+  if(sel.length<=3) return sel.map(function(p){ return p.label; }).join(', ');
+  return sel.length+' periods';
+}
+
+/* ---- dual-scale interactive trend chart (reuses .wow-plot/.wow-tip) ---- */
+function dsBuildChart(mountEl,labels,dealsData,pointsData){
+  if(!mountEl) return;
+  var W=680,H=340,padL=46,padR=54,padT=16,padB=34;
+  function rng(arr){ var mn=Math.min.apply(null,arr),mx=Math.max.apply(null,arr);
+    var lo=Math.max(0,Math.floor(mn*0.9)),hi=Math.ceil(mx*1.08); if(hi<=lo) hi=lo+1; return [lo,hi]; }
+  var dR=rng(dealsData), pR=rng(pointsData);
+  var n=labels.length, xstep=(W-padL-padR)/((n-1)||1);
+  function X(i){ return n===1?(padL+(W-padL-padR)/2):(padL+i*xstep); }
+  function Yd(v){ return padT+(H-padT-padB)*(1-(v-dR[0])/(dR[1]-dR[0])); }
+  function Yp(v){ return padT+(H-padT-padB)*(1-(v-pR[0])/(pR[1]-pR[0])); }
+  var gc=4, grid='', yl='', yr='';
+  for(var g=0;g<=gc;g++){
+    var y=padT+(H-padT-padB)*g/gc;
+    var dv=dR[1]-(dR[1]-dR[0])*g/gc, pv=pR[1]-(pR[1]-pR[0])*g/gc;
+    grid+='<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="var(--color-border)" stroke-width="1"/>';
+    yl+='<text x="'+(padL-6)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--chart-1)">'+Math.round(dv)+'</text>';
+    yr+='<text x="'+(W-padR+6)+'" y="'+(y+3).toFixed(1)+'" text-anchor="start" font-size="9" fill="var(--color-secondary-strong)">'+Math.round(pv)+'</text>';
+  }
+  var xlab='', step=n>8?2:1;
+  labels.forEach(function(lb,i){ if(i%step===0||i===n-1) xlab+='<text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="9" fill="var(--color-text-muted)">'+A(lb)+'</text>'; });
+  function pathFor(data,Y,color,area){
+    if(n===1) return '<circle cx="'+X(0).toFixed(1)+'" cy="'+Y(data[0]).toFixed(1)+'" r="4" fill="'+color+'"/>';
+    var d=data.map(function(v,i){ return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); }).join(' ');
+    var lx=X(data.length-1), ly=Y(data[data.length-1]);
+    var fill=area?'<path d="'+d+' L'+lx.toFixed(1)+' '+(H-padB)+' L'+X(0).toFixed(1)+' '+(H-padB)+' Z" fill="'+color+'" opacity="0.08"/>':'';
+    return fill+'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3" fill="'+color+'"/>';
+  }
+  var hover='<g class="wow-hover"><line class="wguide" y1="'+padT+'" y2="'+(H-padB)+'"/><circle class="wdot" r="4" fill="var(--chart-1)"/><circle class="wdot" r="4" fill="var(--color-secondary-strong)"/></g>';
+  var hit='<rect class="whit" x="'+padL+'" y="'+padT+'" width="'+(W-padL-padR)+'" height="'+(H-padT-padB)+'" fill="transparent"/>';
+  mountEl.innerHTML='<svg class="wow-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img">'
+    +grid+yl+yr+xlab+pathFor(dealsData,Yd,'var(--chart-1)',true)+pathFor(pointsData,Yp,'var(--color-secondary-strong)',false)
+    +hover+hit+'</svg><div class="wow-tip"></div>';
+  var svg=mountEl.querySelector('.wow-svg'), hoverG=mountEl.querySelector('.wow-hover'),
+      guide=mountEl.querySelector('.wguide'), dots=[].slice.call(mountEl.querySelectorAll('.wdot')),
+      tip=mountEl.querySelector('.wow-tip');
+  function show(i){
+    var gx=X(i);
+    guide.setAttribute('x1',gx.toFixed(1)); guide.setAttribute('x2',gx.toFixed(1));
+    dots[0].setAttribute('cx',gx.toFixed(1)); dots[0].setAttribute('cy',Yd(dealsData[i]).toFixed(1));
+    dots[1].setAttribute('cx',gx.toFixed(1)); dots[1].setAttribute('cy',Yp(pointsData[i]).toFixed(1));
+    hoverG.classList.add('on');
+    tip.innerHTML='<div class="tt-wk">'+A(labels[i])+'</div>'
+      +'<div class="tt-row"><i style="background:var(--chart-1)"></i><span>Deals</span><b>'+dsFmt(dealsData[i])+'</b></div>'
+      +'<div class="tt-row"><i style="background:var(--color-secondary-strong)"></i><span>Points</span><b>'+dsFmt(pointsData[i])+'</b></div>';
+    var rect=svg.getBoundingClientRect(), sx=rect.width/W, sy=rect.height/H;
+    var topY=Math.min(Yd(dealsData[i]),Yp(pointsData[i]));
+    var px=gx*sx, py=topY*sy, half=tip.offsetWidth/2, pw=rect.width;
+    px=Math.max(half+2,Math.min(pw-half-2,px));
+    tip.style.left=px+'px'; tip.style.top=py+'px'; tip.classList.add('on');
+  }
+  function hide(){ hoverG.classList.remove('on'); tip.classList.remove('on'); }
+  mountEl.addEventListener('mousemove',function(e){
+    var rect=svg.getBoundingClientRect(); if(!rect.width) return;
+    var ix=(e.clientX-rect.left)*(W/rect.width);
+    var i=Math.round((ix-padL)/(xstep||1)); i=Math.max(0,Math.min(n-1,i)); show(i);
+  });
+  mountEl.addEventListener('mouseleave',hide);
+}
+
+/* ---- leaderboard (combined deals + points) ---- */
+function dsRenderLead(){
+  var host=$('#dsLeadHost'); if(!host) return;
+  var rows=dsState.agg.slice().sort(function(a,b){ return dsLeadSort==='points'?(b.points-a.points):(b.deals-a.deals); });
+  var maxD=Math.max.apply(null,rows.map(function(r){ return r.deals; }))||1;
+  var maxP=Math.max.apply(null,rows.map(function(r){ return r.points; }))||1;
+  var head='<div class="ds-lead-head"><span></span><span class="ds-hh">Rep</span>'
+    +'<button type="button" class="ds-mh ds-deals'+(dsLeadSort==='deals'?' active':'')+'" data-lsort="deals">Deals <i data-lucide="chevrons-up-down"></i></button>'
+    +'<button type="button" class="ds-mh ds-points'+(dsLeadSort==='points'?' active':'')+'" data-lsort="points">Points <i data-lucide="chevrons-up-down"></i></button></div>';
+  var body=rows.map(function(r,i){
+    var xtra=i>=10?' xtra hidden':'';
+    return '<div class="ds-lead-row'+xtra+'">'
+      +'<span class="ds-rank">'+(i+1)+'</span>'
+      +'<span class="ds-rep"><span class="av" style="background:'+MA.avColor(r.name)+'">'+MA.initials(r.name)+'</span><span class="nm">'+A(r.name)+'</span></span>'
+      +'<span class="ds-metric ds-deals"><span class="ds-bar"><i style="width:'+(r.deals/maxD*100).toFixed(1)+'%;background:var(--chart-1)"></i></span><b class="ds-val">'+dsFmt(r.deals)+'</b></span>'
+      +'<span class="ds-metric ds-points"><span class="ds-bar"><i style="width:'+(r.points/maxP*100).toFixed(1)+'%;background:var(--color-secondary-strong)"></i></span><b class="ds-val">'+dsFmt(r.points)+'</b></span>'
+      +'</div>';
+  }).join('');
+  host.innerHTML='<div class="ds-lead">'+head+body+'</div>';
+  var va=$('#dsLeadViewAll'); if(va) va.textContent='View all ('+DSTATS.length+')';
+  $$('#dsLeadHost .ds-mh').forEach(function(b){
+    b.addEventListener('click',function(){ dsLeadSort=b.getAttribute('data-lsort'); dsRenderLead(); });
+  });
+  if(window.lucide) lucide.createIcons();
+}
+
+/* ---- trend ---- */
+function dsRenderTrend(){
+  var mount=$('#dsTrendHost'); if(!mount) return;
+  var weeks=dsState.weeks;
+  dsBuildChart(mount,
+    weeks.map(function(i){ return DS_WEEK_IDS[i]; }),
+    weeks.map(function(i){ return DS_TEAM.deals[i]; }),
+    weeks.map(function(i){ return DS_TEAM.points[i]; }));
+}
+
+/* ---- full breakdown table (rep x period) ---- */
+function dsTableRows(){
+  var periods=dsState.periods, weeks=dsState.weeks;
+  return DSTATS.map(function(r){
+    var per=periods.map(function(p){ var v=0; p.weeks.forEach(function(i){ v+=r.dWeek[i]; }); return dsR(v); });
+    var deals=dsR(per.reduce(function(s,x){ return s+x; },0));
+    var pts=0; weeks.forEach(function(i){ pts+=r.pWeek[i]; }); pts=dsR(pts);
+    return {name:r.name,per:per,deals:deals,points:pts,ppd:deals?pts/deals:0};
+  });
+}
+function dsRenderTable(){
+  var wrap=$('#dsTableWrap'); if(!wrap) return;
+  var periods=dsState.periods;
+  var q=dsSearch.trim().toLowerCase();
+  var data=dsTableRows().filter(function(r){ return !q || r.name.toLowerCase().indexOf(q)>=0; });
+  var col=dsTableSort.col, dir=dsTableSort.dir;
+  data.sort(function(a,b){
+    if(col==='name') return dir*a.name.localeCompare(b.name);
+    var av,bv;
+    if(/^p\d+$/.test(col)){ var idx=+col.slice(1); av=a.per[idx]||0; bv=b.per[idx]||0; }
+    else { av=a[col]; bv=b[col]; }
+    return dir*(av-bv);
+  });
+  function arrow(c){ return dsTableSort.col===c?(dsTableSort.dir<0?'▼':'▲'):'↕'; }
+  function sortableTh(c,label,cls){
+    var active=dsTableSort.col===c?' active':'';
+    return '<th class="ds-th-sort'+(cls||'')+active+'" data-tsort="'+c+'">'+A(label)+'<span class="ds-arrow">'+arrow(c)+'</span></th>';
+  }
+  var head='<tr><th style="width:48px">#</th>'
+    +sortableTh('name','Rep','')
+    +periods.map(function(p,i){ return sortableTh('p'+i,p.label,' num'); }).join('')
+    +sortableTh('deals','Deals',' num')
+    +sortableTh('points','Points',' num')
+    +sortableTh('ppd','Pts/Deal',' num')
+    +'</tr>';
+  var body;
+  if(!data.length){
+    body='<tr><td colspan="'+(5+periods.length)+'"><div class="ds-table-empty">No reps match your search.</div></td></tr>';
+  } else {
+    body=data.map(function(r,i){
+      return '<tr><td class="rank">'+(i+1)+'</td>'
+        +'<td><div class="rrep"><span class="av" style="background:'+MA.avColor(r.name)+'">'+MA.initials(r.name)+'</span>'+A(r.name)+'</div></td>'
+        +r.per.map(function(v){ return '<td class="num">'+dsFmt(v)+'</td>'; }).join('')
+        +'<td class="num">'+dsFmt(r.deals)+'</td>'
+        +'<td class="num">'+dsFmt(r.points)+'</td>'
+        +'<td class="num">'+r.ppd.toFixed(1)+'</td></tr>';
+    }).join('');
+  }
+  wrap.innerHTML='<table><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+  $$('#dsTableWrap .ds-th-sort').forEach(function(th){
+    th.addEventListener('click',function(){
+      var c=th.getAttribute('data-tsort');
+      if(dsTableSort.col===c) dsTableSort.dir*=-1;
+      else dsTableSort={col:c,dir:(c==='name'?1:-1)};
+      dsRenderTable();
+    });
+  });
+}
+
+/* ---- main render (recomputes selection, rebuilds cards) ---- */
+function renderDelegates(){
+  var host=$('#dstatRoot'); if(!host) return;
+  var weeks=dsSelectedWeeks(), periods=dsSelectedPeriods();
+  var agg=DSTATS.map(function(r){
+    var d=0,p=0; weeks.forEach(function(i){ d+=r.dWeek[i]; p+=r.pWeek[i]; });
+    return {name:r.name,deals:dsR(d),points:dsR(p)};
+  });
+  var totalDeals=dsR(agg.reduce(function(s,a){ return s+a.deals; },0));
+  var totalPoints=dsR(agg.reduce(function(s,a){ return s+a.points; },0));
+  var activeReps=agg.filter(function(a){ return a.deals>0; }).length;
+  var avgDeals=activeReps?totalDeals/activeReps:0;
+  var top=agg.slice().sort(function(a,b){ return b.deals-a.deals; })[0]||{name:'—',deals:0,points:0};
+  var ppd=totalDeals?totalPoints/totalDeals:0;
+  dsState={weeks:weeks,periods:periods,agg:agg,totalDeals:totalDeals,totalPoints:totalPoints};
+  var plabel=dsPeriodLabelText();
+
+  var kpiCard='<div class="card"><div class="card-h"><h2><i data-lucide="chart-no-axes-column"></i> Performance KPIs</h2>'
+    +'<span class="sp"><span class="wow-weeklabel">'+A(plabel)+' · '+weeks.length+' wk</span></span></div>'
+    +'<div class="ds-kpi-row">'
+      +'<div class="kpi"><div class="k">Total Deals</div><div class="v">'+dsFmt(totalDeals)+'</div><div class="s">Selected period</div></div>'
+      +'<div class="kpi"><div class="k">Total Points</div><div class="v">'+dsFmt(totalPoints)+'</div><div class="s">Selected period</div></div>'
+      +'<div class="kpi"><div class="k">Active Reps</div><div class="v">'+activeReps+'</div><div class="s">of '+DSTATS.length+' reps</div></div>'
+      +'<div class="kpi"><div class="k">Avg Deals / Rep</div><div class="v">'+avgDeals.toFixed(1)+'</div><div class="s">Active reps</div></div>'
+      +'<div class="kpi"><div class="k">Top Performer</div><div class="v" style="font-size:var(--text-h3)">'+A(top.name)+'</div><div class="s">'+dsFmt(top.deals)+' deals · '+dsFmt(top.points)+' pts</div></div>'
+      +'<div class="kpi"><div class="k">Points / Deal</div><div class="v">'+ppd.toFixed(1)+'</div><div class="s">Team average</div></div>'
+    +'</div></div>';
+
+  var leadCard='<div class="card"><div class="card-h"><h2><i data-lucide="trophy"></i> Leaderboard <span class="count-chip">'+DSTATS.length+'</span></h2>'
+    +'<span class="sp"><span class="wow-weeklabel">'+A(plabel)+'</span></span></div>'
+    +'<div id="dsLeadHost"></div>'
+    +'<button type="button" class="viewall" id="dsLeadViewAll">View all ('+DSTATS.length+')</button></div>';
+
+  var trendCard='<div class="card"><div class="card-h" style="padding-top:var(--space-2)"><h2><i data-lucide="line-chart"></i> Team Trend</h2>'
+    +'<span class="sp"><span class="wow-weeklabel">weekly · '+A(plabel)+'</span></span></div>'
+    +legendHTML([{name:'Deals',color:'var(--chart-1)'},{name:'Points',color:'var(--color-secondary-strong)'}])
+    +'<div class="ds-trend-plot wow-plot" id="dsTrendHost"></div></div>';
+
+  var tableCard='<div class="card"><div class="card-h"><h2><i data-lucide="table"></i> Full Breakdown <span class="count-chip">'+DSTATS.length+'</span></h2>'
+    +'<span class="sp"><span class="ds-search"><i data-lucide="search"></i>'
+      +'<input type="text" id="dsSearchInput" placeholder="Search rep…" aria-label="Search rep"></span></span></div>'
+    +'<div class="table-wrap ds-table-wrap" id="dsTableWrap"></div></div>';
+
+  host.innerHTML=kpiCard+'<div class="two-col">'+leadCard+trendCard+'</div>'+tableCard;
+
+  dsRenderLead();
+  dsRenderTrend();
+  dsRenderTable();
+
+  var va=$('#dsLeadViewAll');
+  if(va) va.addEventListener('click',function(){
+    var xrows=$$('#dsLeadHost .ds-lead-row.xtra');
+    var collapsed=xrows.length && xrows[0].classList.contains('hidden');
+    xrows.forEach(function(row){ row.classList.toggle('hidden',!collapsed); });
+    va.textContent=collapsed?'Show less':'View all ('+DSTATS.length+')';
+  });
+  var si=$('#dsSearchInput');
+  if(si){ si.value=dsSearch; si.addEventListener('input',function(){ dsSearch=si.value; dsRenderTable(); }); }
+
+  if(window.lucide) lucide.createIcons();
+}
+
+/* ---- period dropdown ---- */
+function dsBuildPeriodPop(){
+  var pop=$('#dsPeriodPop'); if(!pop) return;
+  var list=dsPeriodList();
+  var opts=list.map(function(p){
+    var checked=dsSelected.indexOf(p.id)>=0;
+    return '<label class="ds-opt"><input type="checkbox" data-pid="'+p.id+'"'+(checked?' checked':'')
+      +'><span class="ds-check"><i data-lucide="check"></i></span><span class="ds-opt-label">'+A(p.full)+'</span></label>';
+  }).join('');
+  pop.innerHTML='<div class="ds-period-tools"><button type="button" class="ds-period-tool" data-pt="all">Select all</button>'
+    +'<button type="button" class="ds-period-tool" data-pt="clear">Clear</button></div>'+opts;
+  $$('#dsPeriodPop input[type=checkbox]').forEach(function(cb){
+    cb.addEventListener('change',function(){
+      var id=cb.getAttribute('data-pid'), k=dsSelected.indexOf(id);
+      if(cb.checked){ if(k<0) dsSelected.push(id); } else { if(k>=0) dsSelected.splice(k,1); }
+      dsSyncPeriod();
+    });
+  });
+  $$('#dsPeriodPop .ds-period-tool').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(b.getAttribute('data-pt')==='all') dsSelected=list.map(function(p){ return p.id; });
+      else dsSelected=[];
+      dsBuildPeriodPop(); dsSyncPeriod();
+    });
+  });
+  if(window.lucide) lucide.createIcons();
+}
+function dsSyncPeriod(){
+  var lbl=$('#dsPeriodLabel'), cnt=$('#dsPeriodCount');
+  if(lbl) lbl.textContent=dsPeriodLabelText();
+  if(cnt) cnt.textContent=dsSelectedPeriods().length;
+  renderDelegates();
+}
+
+/* ---- export ---- */
+function buildDelegateText(){
+  var weeks=dsState.weeks, periods=dsState.periods, L=[];
+  var lead=dsState.agg.slice().sort(function(a,b){ return b.deals-a.deals; });
+  var top=lead[0]||{name:'—',deals:0,points:0};
+  var ppd=dsState.totalDeals?dsState.totalPoints/dsState.totalDeals:0;
+  L.push('Delegate Stats — Q2 2026');
+  L.push('Period: '+dsPeriodLabelText()+'  ('+weeks.length+' weeks)');
+  L.push('');
+  L.push('Total Deals: '+dsFmt(dsState.totalDeals)+'   |   Total Points: '+dsFmt(dsState.totalPoints));
+  L.push('Active Reps: '+dsState.agg.filter(function(a){return a.deals>0;}).length+'   |   Points/Deal: '+ppd.toFixed(1));
+  L.push('Top Performer: '+top.name+' — '+dsFmt(top.deals)+' deals · '+dsFmt(top.points)+' pts');
+  L.push('');
+  L.push('====================================================');
+  L.push('LEADERBOARD (by deals) — '+DSTATS.length+' reps');
+  L.push('----------------------------------------------------');
+  lead.forEach(function(a,i){ L.push('  '+(i+1)+'. '+a.name+' — '+dsFmt(a.deals)+' deals · '+dsFmt(a.points)+' pts'); });
+  L.push('');
+  L.push('====================================================');
+  L.push('FULL BREAKDOWN — Rep | '+periods.map(function(p){ return p.label; }).join(' | ')+' | Deals | Points | Pts/Deal');
+  L.push('----------------------------------------------------');
+  dsTableRows().sort(function(a,b){ return b.deals-a.deals; }).forEach(function(r){
+    L.push('  '+r.name+' | '+r.per.map(function(v){ return dsFmt(v); }).join(' | ')+' | '+dsFmt(r.deals)+' | '+dsFmt(r.points)+' | '+r.ppd.toFixed(1));
+  });
+  return L.join('\n');
+}
+function dsPrintFallback(txt){
+  var w=window.open('','_blank');
+  if(!w){ if(window.MA&&MA.toast) MA.toast('Enable pop-ups to print the report'); return; }
+  w.document.write('<html><head><title>Delegate-Stats-Q2-2026</title>'
+    +'<style>body{font-family:Menlo,Consolas,monospace;font-size:11px;white-space:pre-wrap;padding:24px;color:#1F1F1F}</style></head><body></body></html>');
+  w.document.body.textContent=txt; w.document.close(); w.focus();
+  setTimeout(function(){ w.print(); },250);
+  if(window.MA&&MA.toast) MA.toast('Report downloaded');
+}
+
+/* ---- toolbar wiring (once) ---- */
+function dsWireToolbar(){
+  $$('#dsGran button').forEach(function(b){
+    b.addEventListener('click',function(){
+      $$('#dsGran button').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      dsGran=b.getAttribute('data-gran');
+      dsSelected=dsPeriodList().map(function(p){ return p.id; });   /* default: whole quarter, new granularity */
+      dsBuildPeriodPop(); dsSyncPeriod();
+    });
+  });
+  var trig=$('#dsPeriodTrigger');
+  if(trig) trig.addEventListener('click',function(e){
+    e.stopPropagation();
+    var dp=$('#dsPeriod'), open=dp.classList.toggle('open');
+    trig.setAttribute('aria-expanded',open?'true':'false');
+  });
+  document.addEventListener('click',function(e){
+    var dp=$('#dsPeriod');
+    if(dp&&dp.classList.contains('open')&&(!e.target.closest||!e.target.closest('#dsPeriod'))){
+      dp.classList.remove('open'); var t=$('#dsPeriodTrigger'); if(t) t.setAttribute('aria-expanded','false');
+    }
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'||e.key==='Esc'){ var dp=$('#dsPeriod'); if(dp){ dp.classList.remove('open'); var t=$('#dsPeriodTrigger'); if(t) t.setAttribute('aria-expanded','false'); } }
+  });
+  var dl=$('#dsDownload');
+  if(dl) dl.addEventListener('click',function(){
+    var txt=buildDelegateText();
+    var jsPDF=(window.jspdf&&window.jspdf.jsPDF)?window.jspdf.jsPDF:(window.jsPDF||null);
+    if(!jsPDF){ dsPrintFallback(txt); return; }
+    try{
+      var doc=new jsPDF({unit:'pt',format:'a4'});
+      var margin=40, top=48, lineH=13, fontSize=9;
+      var pageH=doc.internal.pageSize.getHeight(), maxW=doc.internal.pageSize.getWidth()-margin*2;
+      doc.setFont('helvetica','normal'); doc.setFontSize(fontSize);
+      var lines=doc.splitTextToSize(txt,maxW), y=top;
+      for(var i=0;i<lines.length;i++){ if(y>pageH-margin){ doc.addPage(); y=top; } doc.text(lines[i],margin,y); y+=lineH; }
+      doc.save('Delegate-Stats-Q2-2026.pdf');
+      if(window.MA&&MA.toast) MA.toast('Report downloaded');
+    }catch(e){ dsPrintFallback(txt); }
+  });
+}
+
+/* init */
+renderReport();
+renderWow();
+renderRisk();
+dsWireToolbar();
+dsBuildPeriodPop();
+dsSyncPeriod();
+})();
+</script>
+</body>
+</html>
